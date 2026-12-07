@@ -8,12 +8,14 @@ import { me } from '../me.js'
 
 <template>
   <header class="bar">
-    <AppLogo />
-    <ServerToggle />
-    <RouterLink v-if="me.profile" :to="`/u/${me.profile.id}`" class="avatar" aria-label="Your profile">
-      <img :src="imageOf(me.profile.avatar)" alt="" />
-    </RouterLink>
-    <RouterLink v-else-if="!signedIn" to="/signin" class="sign-in">Sign in</RouterLink>
+    <div class="content">
+      <AppLogo />
+      <ServerToggle />
+      <RouterLink v-if="me.profile" :to="`/u/${me.profile.id}`" class="avatar" aria-label="Your profile">
+        <img :src="imageOf(me.profile.avatar)" alt="" />
+      </RouterLink>
+      <RouterLink v-else-if="!signedIn" to="/signin" class="sign-in">Sign in</RouterLink>
+    </div>
   </header>
 </template>
 
@@ -22,16 +24,21 @@ import { me } from '../me.js'
   position: sticky;
   top: 0;
   z-index: 10;
-  display: flex;
-  align-items: center;
-  gap: var(--s2);
-  height: var(--bar-height);
-  padding: 0 var(--s3) 0 var(--s4);
   background: var(--bar);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
-.bar > :first-child {
+.content {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  max-width: var(--column);
+  height: var(--bar-height);
+  margin: 0 auto;
+  padding: 0 var(--s3) 0 var(--s4);
+}
+
+.content > :first-child {
   flex: 1;
 }
 
