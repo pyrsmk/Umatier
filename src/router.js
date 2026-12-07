@@ -22,8 +22,12 @@ export const router = createRouter({
   scrollBehavior: () => ({ top: 0 }),
 })
 
-router.beforeEach(async (to) => {
+let browsing = false
+
+router.beforeEach(async (to, from) => {
   await ready
+  if (from.path === '/signin') browsing = true
+  if (to.path === '/' && !signedIn.value && !browsing) return '/signin'
   const next = { query: { next: to.fullPath } }
   if ((to.meta.profile || to.meta.signedIn) && !signedIn.value) return { path: '/signin', ...next }
   if (signedIn.value && !me.profile && to.path !== '/setup' && to.path !== '/signin') return { path: '/setup', ...next }
