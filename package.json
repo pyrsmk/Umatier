@@ -1,0 +1,39 @@
+{
+  "name": "umatier",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "node --test",
+    "db:init": "node scripts/init-db.js",
+    "sync": "node scripts/sync-umas.js",
+    "icons": "node scripts/icons.js"
+  },
+  "dependencies": {
+    "@fontsource/m-plus-rounded-1c": "^5.3.1",
+    "@fontsource/roboto": "^5.3.1",
+    "@fontsource/zen-maru-gothic": "^5.3.2",
+    "@neondatabase/neon-js": "^0.7.0-beta",
+    "jose": "^6.3.0",
+    "pg": "^8.23.1",
+    "sortablejs": "^1.15.7",
+    "vue": "^3.5.47",
+    "vue-router": "^5.6.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.1.1",
+    "sharp": "^0.35.6",
+    "vite": "^8.4.1",
+    "vite-plugin-pwa": "^1.3.0",
+    "workbox-cacheable-response": "^7.4.1",
+    "workbox-expiration": "^7.4.1",
+    "workbox-precaching": "^7.4.1",
+    "workbox-routing": "^7.4.1",
+    "workbox-strategies": "^7.4.1"
+  }
+}

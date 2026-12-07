@@ -1,0 +1,166 @@
+:root {
+  --space: 4px;
+  --s1: calc(var(--space) * 1);
+  --s2: calc(var(--space) * 2);
+  --s3: calc(var(--space) * 3);
+  --s4: calc(var(--space) * 4);
+  --s5: calc(var(--space) * 5);
+  --s6: calc(var(--space) * 6);
+  --s8: calc(var(--space) * 8);
+  --s10: calc(var(--space) * 10);
+  --s11: calc(var(--space) * 11);
+  --s12: calc(var(--space) * 12);
+  --s14: calc(var(--space) * 14);
+  --s16: calc(var(--space) * 16);
+  --s24: calc(var(--space) * 24);
+
+  --ink: #3b3f4c;
+  --muted: #5a5f72;
+  --line: #dfe7d6;
+  --surface: #ffffff;
+  --blue: #2a5dfa;
+  --sky: #4caeff;
+  --pink: #ff79d0;
+  --pink-strong: #e0559a;
+  --yellow: #ffe45c;
+  --soft: #ffeff7;
+  --ok: #2e8b3a;
+  --field-line: #cfe6c0;
+  --dim: rgba(20, 40, 20, 0.45);
+  --bar: linear-gradient(90deg, var(--blue), var(--sky));
+  --button: linear-gradient(90deg, var(--pink-strong), #f06bb4);
+  --ground:
+    radial-gradient(ellipse at 15% 0%, rgba(60, 167, 50, 0.35), transparent 55%),
+    radial-gradient(ellipse at 90% 10%, rgba(168, 207, 30, 0.3), transparent 50%),
+    linear-gradient(#d8f3c6, #f3fbec 520px, #f7fbf3);
+
+  --tier-SS: #fff1a8;
+  --tier-SS-edge: #e8cf5c;
+  --tier-S: #ffe0a3;
+  --tier-S-edge: #ebbd5e;
+  --tier-A: #ffcfb5;
+  --tier-A-edge: #eea57f;
+  --tier-B: #ffcde3;
+  --tier-B-edge: #ec9fc2;
+  --tier-C: #cdeec4;
+  --tier-C-edge: #94cf86;
+  --tier-D: #c8e4fb;
+  --tier-D-edge: #8ec1ec;
+  --tier-E: #e2d4fa;
+  --tier-E-edge: #b9a2ea;
+
+  --radius: 24px;
+  --radius-small: 12px;
+  --shadow: 0 6px 20px rgba(60, 120, 40, 0.12);
+
+  --font: 'Zen Maru Gothic', sans-serif;
+  --font-title: 'M PLUS Rounded 1c', sans-serif;
+  --font-logo: 'Roboto', sans-serif;
+  --text-small: 12px;
+  --text-body: 14px;
+  --text-card: 16px;
+  --text-section: 18px;
+  --text-page: 24px;
+
+  --bar-height: var(--s14);
+  --menu-height: var(--s12);
+  --column: 480px;
+  --tile: var(--s10);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: #cfe7c0;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: var(--text-body);
+  line-height: 1.5;
+  color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
+}
+
+#app {
+  max-width: var(--column);
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: var(--ground);
+  background-attachment: fixed;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--font-title);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: var(--text-page);
+}
+
+h2 {
+  font-size: var(--text-section);
+}
+
+h3 {
+  font-size: var(--text-card);
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  padding: var(--s4) var(--s4) calc(var(--menu-height) + var(--s6));
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.panel {
+  padding: var(--s4);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

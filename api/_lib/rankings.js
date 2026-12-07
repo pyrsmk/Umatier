@@ -1,0 +1,86 @@
+import { query, one } from './db.js'
+
+export const RANKS = ['SS', 'S', 'A', 'B', 'C', 'D', 'E']
+const MAX_ITEMS = 2000
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+export const isUuid = (id) => UUID.test(id ?? '')
+
+export function cleanTiers(input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return null
+  if (Object.keys(input).some((rank) => !RANKS.includes(rank))) return null
+  const seen = new Set()
+  const tiers = {}
+  for (const rank of RANKS) {
+    const items = input[rank] ?? []
+    if (!Array.isArray(items)) return null
+    for (const item of items) {
+      if (typeof item !== 'string' || !item || item.length > 40 || seen.has(item)) return null
+      seen.add(item)
+    }
+    tiers[rank] = items
+  }
+  return seen.size <= MAX_ITEMS ? tiers : null
+}
+
+const SCORES = `
+  select e.item as id, round(avg(v.value)::numeric, 2)::float as score
+    from rankings r
+   cross join lateral jsonb_each(r.tiers) as t(rank, items)
+   cross join lateral jsonb_array_elements_text(t.items) as e(item)
+    join (values ('SS', 7), ('S', 6), ('A', 5), ('B', 4), ('C', 3), ('D', 2), ('E', 1)) as v(rank, value) on v.rank = t.rank
+   where r.list_id = $1
+   group by e.item
+   order by score desc, e.item`
+
+const SUMMARY = `
+  select l.id, l.title, l.groups, l.others, l.created_at as "createdAt",
+         (select count(*)::int from rankings r where r.list_id = l.id) as trainers,
+         coalesce((select json_agg(s.id order by s.score desc, s.id) from (${SCORES.replace('$1', 'l.id')} limit 8) s), '[]') as top
+    from lists l`
+
+const PROFILE = `select user_id as id, name, avatar, created_at as "createdAt" from profiles`
+
+export const communityScores = (listId) => query(SCORES, [listId])
+
+export const listSummary = (id) => one(`${SUMMARY} where l.id = $1`, [id])
+
+export function listSummaries({ key, sort }) {
+  const order = sort === 'new' ? 'l.created_at desc' : 'trainers desc, l.created_at desc'
+  return key
+    ? query(`${SUMMARY} where l.title_key like '%' || $1 || '%' order by ${order} limit 30`, [key])
+    : query(`${SUMMARY} order by ${order} limit 30`)
+}
+
+export const profileOf = (userId) => one(`${PROFILE} where user_id = $1`, [userId])
+
+export const profileByName = (name) => one(`${PROFILE} where lower(name) = lower($1)`, [name])
+
+export function profileRankings(userId) {
+  return query(
+    `select r.tiers, r.updated_at as "updatedAt",
+            json_build_object('id', l.id, 'title', l.title, 'groups', l.groups, 'others', l.others,
+                              'trainers', (select count(*)::int from rankings x where x.list_id = l.id)) as list
+       from rankings r
+       join lists l on l.id = r.list_id
+      where r.user_id = $1
+      order by r.updated_at desc`,
+    [userId],
+  )
+}
+
+export function rankingOf(listId, userId) {
+  return one(`select tiers, updated_at as "updatedAt" from rankings where list_id = $1 and user_id = $2`, [listId, userId])
+}
+
+export function trainersOf(listId) {
+  return query(
+    `select p.user_id as id, p.name, p.avatar, r.updated_at as "updatedAt"
+       from rankings r
+       join profiles p on p.user_id = r.user_id
+      where r.list_id = $1
+      order by r.updated_at desc
+      limit 200`,
+    [listId],
+  )
+}

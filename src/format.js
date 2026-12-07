@@ -1,0 +1,19 @@
+const relative = new Intl.RelativeTimeFormat('en', { numeric: 'auto' })
+const STEPS = [
+  ['year', 365 * 24 * 3600],
+  ['month', 30 * 24 * 3600],
+  ['week', 7 * 24 * 3600],
+  ['day', 24 * 3600],
+  ['hour', 3600],
+  ['minute', 60],
+]
+
+export function ago(date) {
+  const seconds = (new Date(date).getTime() - Date.now()) / 1000
+  const [unit, size] = STEPS.find(([, step]) => Math.abs(seconds) >= step) ?? ['minute', 60]
+  return relative.format(Math.round(seconds / size), unit)
+}
+
+export const count = (value) => value.toLocaleString('en-US')
+
+export const monthYear = (date) => new Date(date).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })

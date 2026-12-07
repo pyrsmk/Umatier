@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "buildCommand": "vite build",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/**/*.js": {
+      "includeFiles": "api/_lib/**"
+    }
+  },
+  "rewrites": [
+    { "source": "/l/:list/u/:user", "destination": "/api/share?list=:list&user=:user" },
+    { "source": "/l/:list", "destination": "/api/share?list=:list" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ]
+}
