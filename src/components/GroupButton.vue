@@ -12,7 +12,7 @@ const emit = defineEmits(['toggle'])
 <template>
   <button type="button" class="group" :aria-pressed="pressed" @click="emit('toggle')">
     <span class="samples">
-      <UmaPortrait v-for="id in group.samples" :id="id" :key="id" size="var(--s8)" :tooltip="false" />
+      <UmaPortrait v-for="id in group.samples" :id="id" :key="id" size="var(--s16)" :tooltip="false" />
     </span>
     <span class="label">{{ group.label }}</span>
     <span v-if="pressed" class="check"><AppIcon name="check" :size="12" /></span>
@@ -29,7 +29,7 @@ const emit = defineEmits(['toggle'])
   padding: var(--s2) var(--s1);
   border: 2px solid var(--line);
   border-radius: var(--radius-small);
-  background: transparent;
+  background: var(--pale);
 }
 
 .group[aria-pressed='true'] {
@@ -42,7 +42,7 @@ const emit = defineEmits(['toggle'])
 }
 
 .samples > * + * {
-  margin-left: calc(var(--s3) * -1);
+  margin-left: calc(var(--s8) * -1);
 }
 
 .label {

@@ -85,7 +85,7 @@ async function create() {
         <span class="muted">Trainers, staff and rivals</span>
       </span>
       <span class="faces">
-        <UmaPortrait v-for="id in OTHERS" :id="id" :key="id" size="var(--s8)" :tooltip="false" />
+        <UmaPortrait v-for="id in OTHERS" :id="id" :key="id" size="var(--s16)" :tooltip="false" />
       </span>
     </label>
     <p v-if="error" class="error">{{ error }}</p>
@@ -109,7 +109,7 @@ async function create() {
 
 .groups {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--s12) * 3), 1fr));
   gap: var(--s2);
   overflow-y: auto;
   padding-top: var(--s2);
@@ -149,7 +149,7 @@ async function create() {
 }
 
 .faces > * + * {
-  margin-left: calc(var(--s3) * -1);
+  margin-left: calc(var(--s6) * -1);
 }
 
 .error {
