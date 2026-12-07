@@ -7,7 +7,7 @@ import GroupButton from './GroupButton.vue'
 import TextField from './TextField.vue'
 import UmaPortrait from './UmaPortrait.vue'
 import { api } from '../api.js'
-import { groups as allGroups } from '../catalog.js'
+import { groups as allGroups, coveredBy } from '../catalog.js'
 import { online } from '../network.js'
 
 const props = defineProps({
@@ -26,7 +26,10 @@ const busy = ref(false)
 const error = ref('')
 let check = null
 
-const canCreate = computed(() => online.value && name.value.trim() && groups.value.length && free.value !== false && !busy.value)
+const covered = computed(() => new Set(groups.value.flatMap(coveredBy)))
+const picked = computed(() => groups.value.filter((id) => !covered.value.has(id)))
+
+const canCreate = computed(() => online.value && name.value.trim() && picked.value.length && free.value !== false && !busy.value)
 
 watch(
   () => props.open,
@@ -57,7 +60,7 @@ async function create() {
   busy.value = true
   error.value = ''
   try {
-    const { id } = await api.createList({ title: name.value, groups: groups.value, others: others.value })
+    const { id } = await api.createList({ title: name.value, groups: picked.value, others: others.value })
     emit('created', id)
   } catch (err) {
     error.value = err.message
@@ -76,7 +79,7 @@ async function create() {
       </template>
     </TextField>
     <div class="groups">
-      <GroupButton v-for="group in allGroups" :key="group.id" :group="group" :pressed="groups.includes(group.id)" @toggle="toggle(group.id)" />
+      <GroupButton v-for="group in allGroups" :key="group.id" :group="group" :pressed="picked.includes(group.id)" :disabled="covered.has(group.id)" @toggle="toggle(group.id)" />
     </div>
     <label class="others">
       <input v-model="others" type="checkbox" />

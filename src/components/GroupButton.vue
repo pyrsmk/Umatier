@@ -5,12 +5,13 @@ import UmaPortrait from './UmaPortrait.vue'
 defineProps({
   group: { type: Object, required: true },
   pressed: Boolean,
+  disabled: Boolean,
 })
 const emit = defineEmits(['toggle'])
 </script>
 
 <template>
-  <button type="button" class="group" :aria-pressed="pressed" @click="emit('toggle')">
+  <button type="button" class="group" :aria-pressed="pressed" :disabled="disabled" @click="emit('toggle')">
     <span class="samples">
       <UmaPortrait v-for="id in group.samples" :id="id" :key="id" size="var(--s16)" :tooltip="false" />
     </span>
@@ -35,6 +36,11 @@ const emit = defineEmits(['toggle'])
 .group[aria-pressed='true'] {
   border-color: var(--blue);
   background: var(--soft);
+}
+
+.group:disabled {
+  cursor: default;
+  opacity: 0.4;
 }
 
 .samples {
