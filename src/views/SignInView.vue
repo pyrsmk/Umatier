@@ -53,7 +53,9 @@ async function google() {
   flex-direction: column;
   align-items: center;
   gap: var(--s6);
+  max-width: var(--column);
   min-height: 100dvh;
+  margin: 0 auto;
   padding: var(--s12) var(--s6) var(--s8);
   text-align: center;
 }
