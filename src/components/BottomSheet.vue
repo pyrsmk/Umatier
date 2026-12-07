@@ -4,15 +4,16 @@ import AppIcon from './AppIcon.vue'
 defineProps({
   open: Boolean,
   title: { type: String, required: true },
+  centered: Boolean,
 })
 const emit = defineEmits(['close'])
 </script>
 
 <template>
   <Teleport to="body">
-    <div v-if="open" class="overlay" @click.self="emit('close')">
+    <div v-if="open" class="overlay" :class="{ centered }" @click.self="emit('close')">
       <section class="sheet" role="dialog" aria-modal="true" :aria-label="title">
-        <span class="handle" />
+        <span v-if="!centered" class="handle" />
         <header>
           <h2>{{ title }}</h2>
           <button type="button" class="close" aria-label="Close" @click="emit('close')"><AppIcon name="close" :size="18" /></button>
@@ -46,6 +47,16 @@ const emit = defineEmits(['close'])
   border-radius: var(--radius) var(--radius) 0 0;
   background: var(--surface);
   box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.25);
+}
+
+.centered {
+  align-items: center;
+  padding: var(--s4);
+}
+
+.centered .sheet {
+  padding-top: var(--s5);
+  border-radius: var(--radius);
 }
 
 .handle {

@@ -71,7 +71,7 @@ async function create() {
 </script>
 
 <template>
-  <BottomSheet :open="open" title="New list" @close="emit('close')">
+  <BottomSheet :open="open" title="New list" centered @close="emit('close')">
     <TextField v-model="name" placeholder="List name">
       <template #after>
         <span v-if="free === true" class="free" role="img" aria-label="This name is free"><AppIcon name="check" :size="22" /></span>
