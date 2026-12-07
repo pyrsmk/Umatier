@@ -40,6 +40,10 @@ input {
   font-weight: 700;
 }
 
+input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
 input::placeholder {
   color: var(--muted);
   font-weight: 500;
