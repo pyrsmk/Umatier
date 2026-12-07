@@ -1,6 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <defs><linearGradient id="bar" x1="0" x2="1"><stop offset="0" stop-color="#2a5dfa"/><stop offset="1" stop-color="#4caeff"/></linearGradient></defs>
-  <rect width="512" height="512" rx="112" fill="url(#bar)"/>
-  <text x="262" y="360" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="330" font-weight="900" font-style="italic" fill="#ff79d0">U</text>
-  <text x="250" y="346" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="330" font-weight="900" font-style="italic" fill="#ffffff">U</text>
+  <defs><linearGradient id="ground" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d8f3c6"/><stop offset="1" stop-color="#f7fbf3"/></linearGradient></defs>
+  <rect width="512" height="512" rx="112" fill="url(#ground)"/>
+  <g transform="translate(256 256) scale(1) translate(-256 -274)">
+    <path d="M150 112 V272 A106 106 0 0 0 362 272 V112" fill="none" stroke="#2a5dfa" stroke-width="116"/>
+    <g fill="none" stroke-width="92"><path d="M150 112 V272 A106 106 0 0 0 362 272 V112" stroke="#ffe45c" stroke-dasharray="94.28697446864544 653.0088212805181" stroke-dashoffset="0"/><path d="M150 112 V272 A106 106 0 0 0 362 272 V112" stroke="#ffcf7a" stroke-dasharray="94.28697446864544 653.0088212805181" stroke-dashoffset="-93.28697446864544"/><path d="M150 112 V272 A106 106 0 0 0 362 272 V112" stroke="#ffb08a" stroke-dasharray="94.28697446864544 653.0088212805181" stroke-dashoffset="-186.57394893729088"/><path d="M150 112 V272 A106 106 0 0 0 362 272 V112" stroke="#ff9cc8" stroke-dasharray="94.28697446864544 653.0088212805181" stroke-dashoffset="-279.8609234059363"/><path d="M150 112 V272 A106 106 0 0 0 362 272 V112" stroke="#8fd97f" stroke-dasharray="94.28697446864544 653.0088212805181" stroke-dashoffset="-373.14789787458176"/><path d="M150 112 V272 A106 106 0 0 0 362 272 V112" stroke="#7fc0f5" stroke-dasharray="94.28697446864544 653.0088212805181" stroke-dashoffset="-466.4348723432272"/><path d="M150 112 V272 A106 106 0 0 0 362 272 V112" stroke="#b9a2ea" stroke-dasharray="94.28697446864544 653.0088212805181" stroke-dashoffset="-559.7218468118726"/></g>
+    <g fill="#ffffff"><circle cx="150" cy="150" r="10"/><circle cx="150" cy="226" r="10"/><circle cx="362" cy="150" r="10"/><circle cx="362" cy="226" r="10"/></g>
+  </g>
 </svg>
