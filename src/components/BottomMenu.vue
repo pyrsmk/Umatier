@@ -33,6 +33,8 @@ const items = computed(() => [
   max-width: var(--column);
   height: var(--menu-height);
   margin: 0 auto;
+  --corner: min(var(--radius), max(0px, (100vw - var(--column)) * 100));
+  border-radius: var(--corner) var(--corner) 0 0;
   background: var(--bar);
   box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.15);
 }
