@@ -41,6 +41,17 @@ defineProps({
   color: var(--ink);
 }
 
+@media (hover: hover) {
+  .primary:not(:disabled):hover {
+    background: color-mix(in srgb, var(--blue) 14%, #ffffff);
+  }
+
+  .ghost:not(:disabled):hover {
+    border-color: color-mix(in srgb, var(--ink) 35%, var(--line));
+    background: var(--card-2);
+  }
+}
+
 .button:disabled {
   opacity: 0.45;
   cursor: not-allowed;

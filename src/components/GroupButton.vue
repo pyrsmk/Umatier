@@ -39,6 +39,12 @@ const emit = defineEmits(['toggle'])
   background: color-mix(in srgb, var(--blue) 18%, var(--card));
 }
 
+@media (hover: hover) {
+  .group:not(:disabled, [aria-pressed='true']):hover {
+    border-color: color-mix(in srgb, var(--ink) 35%, var(--line));
+  }
+}
+
 .group:disabled {
   cursor: default;
   opacity: 0.35;

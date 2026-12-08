@@ -96,6 +96,12 @@ h2 {
   color: var(--ink);
 }
 
+@media (hover: hover) {
+  .close:hover {
+    background: color-mix(in srgb, var(--ink) 12%, var(--card-2));
+  }
+}
+
 footer {
   display: flex;
   gap: var(--s3);

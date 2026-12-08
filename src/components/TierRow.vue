@@ -104,6 +104,12 @@ onBeforeUnmount(() => sortable?.destroy())
   color: var(--tint);
 }
 
+@media (hover: hover) {
+  .add:hover {
+    background: color-mix(in srgb, var(--tint) 12%, transparent);
+  }
+}
+
 .editable .tile {
   cursor: grab;
 }

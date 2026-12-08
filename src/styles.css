@@ -135,6 +135,19 @@ button {
   cursor: pointer;
 }
 
+button,
+.button {
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.1s ease;
+}
+
+button:not(:disabled):active,
+a.button:active {
+  transform: scale(0.96);
+}
+
 :focus-visible {
   outline: 2px solid var(--tier-SS);
   outline-offset: 2px;
@@ -192,6 +205,11 @@ button {
 @media (prefers-reduced-motion: reduce) {
   .fade-in {
     animation: none;
+  }
+
+  button:not(:disabled):active,
+  a.button:active {
+    transform: none;
   }
 }
 
