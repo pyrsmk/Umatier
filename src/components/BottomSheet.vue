@@ -11,17 +11,19 @@ const emit = defineEmits(['close'])
 
 <template>
   <Teleport to="body">
-    <div v-if="open" class="overlay" :class="{ centered }" @click.self="emit('close')">
-      <section class="sheet" role="dialog" aria-modal="true" :aria-label="title">
-        <span v-if="!centered" class="handle" />
-        <header>
-          <h2>{{ title }}</h2>
-          <button type="button" class="close" aria-label="Close" @click="emit('close')"><AppIcon name="close" :size="18" /></button>
-        </header>
-        <slot />
-        <footer v-if="$slots.footer"><slot name="footer" /></footer>
-      </section>
-    </div>
+    <Transition name="fade">
+      <div v-if="open" class="overlay" :class="{ centered }" @click.self="emit('close')">
+        <section class="sheet" role="dialog" aria-modal="true" :aria-label="title">
+          <span v-if="!centered" class="handle" />
+          <header>
+            <h2>{{ title }}</h2>
+            <button type="button" class="close" aria-label="Close" @click="emit('close')"><AppIcon name="close" :size="18" /></button>
+          </header>
+          <slot />
+          <footer v-if="$slots.footer"><slot name="footer" /></footer>
+        </section>
+      </div>
+    </Transition>
   </Teleport>
 </template>
 
@@ -45,8 +47,8 @@ const emit = defineEmits(['close'])
   max-height: 88dvh;
   padding: var(--s3) var(--s4) var(--s5);
   border-radius: var(--radius) var(--radius) 0 0;
-  background: var(--surface);
-  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.25);
+  background: var(--card);
+  box-shadow: var(--shadow);
 }
 
 .centered {
@@ -55,6 +57,7 @@ const emit = defineEmits(['close'])
 }
 
 .centered .sheet {
+  max-width: calc(var(--s24) * 7.5);
   padding-top: var(--s5);
   border-radius: var(--radius);
 }
@@ -77,6 +80,7 @@ header {
 
 h2 {
   font-size: var(--text-page);
+  line-height: 1;
 }
 
 .close {
@@ -88,12 +92,22 @@ h2 {
   height: var(--s11);
   border: 0;
   border-radius: 50%;
-  background: var(--soft);
+  background: var(--card-2);
   color: var(--ink);
 }
 
 footer {
   display: flex;
   gap: var(--s3);
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
 }
 </style>

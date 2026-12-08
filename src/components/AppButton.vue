@@ -18,23 +18,25 @@ defineProps({
   align-items: center;
   justify-content: center;
   gap: var(--s2);
-  min-height: var(--s12);
+  min-height: var(--s11);
   padding: 0 var(--s5);
-  border: 0;
   border-radius: 999px;
-  font-size: var(--text-card);
-  font-weight: 900;
+  font-family: var(--font-round);
+  font-size: var(--text-body);
+  font-weight: 800;
   text-decoration: none;
   white-space: nowrap;
 }
 
 .primary {
-  background: var(--button);
-  color: #ffffff;
+  border: 3px solid var(--blue);
+  background: #ffffff;
+  box-shadow: 0 0 0 3px #ffffff inset;
+  color: var(--blue);
 }
 
 .ghost {
-  border: 2px solid var(--muted);
+  border: 2px solid var(--line);
   background: transparent;
   color: var(--ink);
 }

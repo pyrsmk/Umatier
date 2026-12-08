@@ -1,36 +1,71 @@
 <script setup>
-import { ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import AppButton from '../components/AppButton.vue'
+import AppIcon from '../components/AppIcon.vue'
+import AppSpinner from '../components/AppSpinner.vue'
+import CreateListSheet from '../components/CreateListSheet.vue'
 import ListCard from '../components/ListCard.vue'
 import SearchField from '../components/SearchField.vue'
 import { api } from '../api.js'
-import { groupsLabel, isVisible } from '../catalog.js'
+import { signedIn } from '../auth.js'
+import { groupsLabel, visibleIn } from '../catalog.js'
+import { editPath, listPath } from '../links.js'
+import { online } from '../network.js'
 
-const SORTS = [
-  { id: 'popular', label: 'Popular' },
-  { id: 'new', label: 'New' },
-]
-
+const route = useRoute()
 const router = useRouter()
-const sort = ref('popular')
-const query = ref('')
-const lists = ref([])
-const loading = ref(true)
+const query = ref(route.query.q ?? '')
+const results = ref([])
+const exact = ref(null)
+const popular = ref(null)
+const fresh = ref(null)
+const loading = ref(false)
+const creating = ref(false)
+let timer = null
+
+const typed = computed(() => query.value.trim())
+const blocks = computed(() =>
+  typed.value
+    ? [{ id: 'results', title: exact.value ? 'Lists' : 'Similar lists', lists: loading.value ? null : results.value }]
+    : [
+        { id: 'popular', title: 'Popular lists', lists: popular.value },
+        { id: 'new', title: 'New lists', lists: fresh.value },
+      ],
+)
+
+async function search() {
+  const data = await api.search(typed.value).catch(() => ({ lists: [], exact: null }))
+  results.value = data.lists
+  exact.value = data.exact
+  loading.value = false
+}
 
 watch(
-  sort,
-  async () => {
+  typed,
+  () => {
+    clearTimeout(timer)
+    router.replace({ query: typed.value ? { q: typed.value } : {} })
+    if (!typed.value) return
     loading.value = true
-    lists.value = await api
-      .lists({ sort: sort.value })
-      .then((data) => data.lists)
-      .catch(() => [])
-    loading.value = false
+    timer = setTimeout(search, 250)
   },
   { immediate: true },
 )
 
-const search = () => router.push({ path: '/search', query: { q: query.value } })
+const loadBlock = (sort, target) =>
+  api
+    .lists(sort)
+    .then((data) => (target.value = data.lists))
+    .catch(() => (target.value = []))
+
+loadBlock('popular', popular)
+loadBlock('new', fresh)
+
+function startCreating() {
+  if (!signedIn.value) return router.push({ path: '/signin', query: { next: route.fullPath } })
+  creating.value = true
+}
 </script>
 
 <template>
@@ -39,43 +74,48 @@ const search = () => router.push({ path: '/search', query: { q: query.value } })
       <h1>Every uma, ranked by everyone.</h1>
       <p class="muted">Pick a list, place the umas, and see where the community lands.</p>
     </div>
-    <form @submit.prevent="search"><SearchField v-model="query" /></form>
-    <div class="sorts" role="tablist" aria-label="Sort lists">
-      <button v-for="option in SORTS" :key="option.id" type="button" role="tab" :aria-selected="sort === option.id" @click="sort = option.id">
-        {{ option.label }}
-      </button>
-    </div>
-    <ListCard
-      v-for="list in lists"
-      :key="list.id"
-      :to="`/l/${list.id}`"
-      :title="list.title"
-      :meta="groupsLabel(list)"
-      :previews="list.top.filter(isVisible)"
-      :count="list.trainers"
-    />
-    <p v-if="!loading && !lists.length" class="muted">No list yet. Search a name to start the very first one.</p>
+    <SearchField v-model="query" placeholder="Search or name a list…" />
+    <section v-if="typed && !exact && !loading" class="panel create fade-in">
+      <h2>No list called “{{ typed }}” yet</h2>
+      <p class="muted">List names are unique, and this one is free. Start it and everyone can rank it.</p>
+      <AppButton :disabled="!online" @click="startCreating"><AppIcon name="plus" :size="16" />Create this list</AppButton>
+    </section>
+    <template v-for="block in blocks" :key="block.id">
+      <section v-if="!block.lists || block.lists.length" class="section">
+        <h2>{{ block.title }}</h2>
+        <AppSpinner v-if="!block.lists" />
+        <div v-else class="cards fade-in">
+          <ListCard
+            v-for="list in block.lists"
+            :key="list.id"
+            :to="listPath(list)"
+            :title="list.title"
+            :meta="groupsLabel(list)"
+            meta-icon="outfit"
+            :previews="visibleIn(list, list.top)"
+            :count="list.trainers"
+          />
+        </div>
+      </section>
+    </template>
+    <p v-if="!typed && popular && !popular.length" class="muted">No list yet. Search a name to start the very first one.</p>
+    <CreateListSheet :open="creating" :title="typed" @close="creating = false" @created="(list) => router.push(editPath(list))" />
   </main>
 </template>
 
 <style scoped>
-.sorts {
+.create {
   display: flex;
-  gap: var(--s2);
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s3);
+  border: 2px dashed var(--line);
+  text-align: center;
 }
 
-.sorts button {
-  height: var(--s10);
-  padding: 0 var(--s4);
-  border: 0;
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--blue);
-  font-weight: 800;
-}
-
-.sorts button[aria-selected='true'] {
-  background: var(--blue);
-  color: #ffffff;
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
 }
 </style>

@@ -19,9 +19,9 @@ import { online } from '../network.js'
   align-items: center;
   gap: var(--s3);
   padding: var(--s3) var(--s4);
-  border-bottom: 1px solid #f0d77a;
-  background: #fff1c2;
-  color: #4d3900;
+  border-bottom: 1px solid color-mix(in srgb, var(--warn) 40%, transparent);
+  background: color-mix(in srgb, var(--warn) 14%, var(--bg));
+  color: var(--ink);
   font-size: var(--text-small);
 }
 

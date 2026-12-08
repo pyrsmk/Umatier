@@ -1,8 +1,8 @@
 <script setup>
 import AppLogo from './AppLogo.vue'
-import ServerToggle from './ServerToggle.vue'
 import { signedIn } from '../auth.js'
-import { imageOf } from '../catalog.js'
+import { faceOf } from '../catalog.js'
+import { profilePath } from '../links.js'
 import { me } from '../me.js'
 </script>
 
@@ -10,9 +10,8 @@ import { me } from '../me.js'
   <header class="bar">
     <div class="content">
       <AppLogo />
-      <ServerToggle />
-      <RouterLink v-if="me.profile" :to="`/u/${me.profile.id}`" class="avatar" aria-label="Your profile">
-        <img :src="imageOf(me.profile.avatar)" alt="" />
+      <RouterLink v-if="me.profile" :to="profilePath(me.profile)" class="avatar" aria-label="Your profile">
+        <img :src="faceOf(me.profile.avatar)" alt="" />
       </RouterLink>
       <RouterLink v-else-if="!signedIn" to="/signin" class="sign-in">Sign in</RouterLink>
     </div>
@@ -24,8 +23,8 @@ import { me } from '../me.js'
   position: sticky;
   top: 0;
   z-index: 10;
-  background: var(--bar);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  background: var(--blue);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
 }
 
 .content {
@@ -49,7 +48,7 @@ import { me } from '../me.js'
   overflow: hidden;
   border: 2px solid #ffffff;
   border-radius: 50%;
-  background: #ffffff;
+  background: var(--card-2);
 }
 
 .avatar img {
@@ -68,6 +67,7 @@ import { me } from '../me.js'
   border: 2px solid #ffffff;
   border-radius: 999px;
   color: #ffffff;
+  font-family: var(--font-round);
   font-size: var(--text-small);
   font-weight: 800;
   text-decoration: none;

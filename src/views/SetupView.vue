@@ -67,10 +67,10 @@ async function save() {
 
 <template>
   <main class="page">
-    <div class="stack">
-      <PageTitle>{{ me.profile ? 'Your trainer profile' : 'Create your trainer profile' }}</PageTitle>
-      <p class="muted">This is all other trainers will see of you.</p>
-    </div>
+    <PageTitle>
+      {{ me.profile ? 'Your trainer profile' : 'Create your trainer profile' }}
+      <template #subtitle>This is all other trainers will see of you.</template>
+    </PageTitle>
     <div class="stack">
       <TextField v-model="name" placeholder="Trainer name">
         <template #after>
@@ -87,7 +87,7 @@ async function save() {
       <SearchField v-model="query" placeholder="Search an uma" />
       <div class="grid" role="radiogroup" aria-label="Avatar">
         <button v-for="id in choices" :key="id" type="button" role="radio" :aria-checked="avatar === id" :aria-label="nameOf(id)" @click="avatar = id">
-          <UmaPortrait :id="id" size="var(--s14)" :tooltip="false" :selected="avatar === id" />
+          <UmaPortrait :id="id" size="var(--s14)" :tooltip="false" face :selected="avatar === id" />
         </button>
       </div>
     </section>
@@ -112,7 +112,7 @@ async function save() {
 }
 
 .hint.error {
-  color: var(--pink-strong);
+  color: var(--danger);
 }
 
 .avatars {
@@ -130,7 +130,7 @@ async function save() {
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(var(--s14), 1fr));
   gap: var(--s2);
   justify-items: center;
   max-height: calc(var(--s16) * 5);

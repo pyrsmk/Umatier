@@ -2,15 +2,20 @@ import { computed, ref } from 'vue'
 import { createAuthClient } from '@neondatabase/neon-js/auth'
 
 const url = import.meta.env.VITE_NEON_AUTH_URL
+const KEY = 'umatier:session'
+const VERIFIER = 'neon_auth_session_verifier'
+const MARGIN = 30_000
 
 export const client = url ? createAuthClient(url) : null
 
-const currentUser = ref(null)
+export const returningFromSignIn = new URL(window.location.href).searchParams.has(VERIFIER)
+
+let cached = JSON.parse(localStorage.getItem(KEY) ?? 'null')
+let inFlight = null
+
+const currentUser = ref(cached?.user ?? null)
 
 export const signedIn = computed(() => Boolean(currentUser.value))
-
-let cached = null
-let inFlight = null
 
 function expiryOf(token) {
   try {
@@ -22,45 +27,40 @@ function expiryOf(token) {
   }
 }
 
+function remember(next) {
+  cached = next
+  currentUser.value = next?.user ?? null
+  if (next) localStorage.setItem(KEY, JSON.stringify(next))
+  else localStorage.removeItem(KEY)
+}
+
 function cleanUrl() {
   const here = new URL(window.location.href)
-  if (!here.searchParams.has('neon_auth_session_verifier')) return
-  here.searchParams.delete('neon_auth_session_verifier')
+  if (!here.searchParams.has(VERIFIER)) return
+  here.searchParams.delete(VERIFIER)
   window.history.replaceState({}, '', here.pathname + here.search + here.hash)
 }
 
 async function load() {
   const { data } = await client.getSession()
   const token = data?.session?.token ?? null
-  cached = { token, user: data?.user ?? null, expiresAt: token ? expiryOf(token) : 0 }
-  currentUser.value = cached.user
+  remember(token ? { token, user: data.user, expiresAt: expiryOf(token) } : null)
   cleanUrl()
   return cached
 }
 
-async function session({ force = false } = {}) {
-  if (!client) return null
-  if (!force && cached && cached.expiresAt - 30_000 > Date.now()) return cached
-  inFlight ??= load().finally(() => {
-    inFlight = null
-  })
+export function refreshSession() {
+  if (!client) return Promise.resolve(null)
+  inFlight ??= load()
+    .catch(() => remember(null))
+    .finally(() => (inFlight = null))
   return inFlight
 }
 
-export async function refreshSession() {
-  if (!client) return null
-  try {
-    await session({ force: true })
-  } catch {
-    cached = null
-    currentUser.value = null
-  }
-  return currentUser.value
-}
-
 export async function accessToken() {
-  const current = await session().catch(() => null)
-  return current?.token ?? null
+  if (!cached) return null
+  if (cached.expiresAt - MARGIN > Date.now()) return cached.token
+  return (await refreshSession())?.token ?? null
 }
 
 export async function signInWithGoogle(next = '/') {
@@ -70,6 +70,5 @@ export async function signInWithGoogle(next = '/') {
 
 export async function signOut() {
   await client?.signOut()
-  cached = null
-  currentUser.value = null
+  remember(null)
 }

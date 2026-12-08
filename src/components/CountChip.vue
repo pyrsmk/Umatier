@@ -20,12 +20,15 @@ defineProps({
   display: inline-flex;
   align-items: center;
   gap: var(--s1);
-  padding: var(--s1) var(--s2);
+  padding: var(--s1) var(--s3);
   border-radius: 999px;
-  background: var(--surface);
-  color: var(--blue);
-  font-size: var(--text-small);
+  background: var(--card-2);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--text-body);
   font-weight: 800;
+  letter-spacing: 0.4px;
   text-decoration: none;
+  white-space: nowrap;
 }
 </style>

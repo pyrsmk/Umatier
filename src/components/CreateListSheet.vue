@@ -4,10 +4,11 @@ import AppButton from './AppButton.vue'
 import AppIcon from './AppIcon.vue'
 import BottomSheet from './BottomSheet.vue'
 import GroupButton from './GroupButton.vue'
+import SegmentedToggle from './SegmentedToggle.vue'
 import TextField from './TextField.vue'
 import UmaPortrait from './UmaPortrait.vue'
 import { api } from '../api.js'
-import { groups as allGroups, coveredBy } from '../catalog.js'
+import { groups as allGroups, coveredBy, otherSamples } from '../catalog.js'
 import { online } from '../network.js'
 
 const props = defineProps({
@@ -16,11 +17,15 @@ const props = defineProps({
 })
 const emit = defineEmits(['close', 'created'])
 
-const OTHERS = ['2001-other', '9001-other', '9002-other']
+const SERVERS = [
+  { value: false, label: 'Global only' },
+  { value: true, label: 'Global + JP' },
+]
 
 const name = ref('')
 const groups = ref(['uniform'])
 const others = ref(false)
+const jp = ref(false)
 const free = ref(null)
 const busy = ref(false)
 const error = ref('')
@@ -38,6 +43,7 @@ watch(
     name.value = props.title
     groups.value = ['uniform']
     others.value = false
+    jp.value = false
     error.value = ''
   },
 )
@@ -47,7 +53,7 @@ watch(name, (value) => {
   clearTimeout(check)
   if (!value.trim()) return
   check = setTimeout(async () => {
-    const { exact } = await api.lists({ q: value }).catch(() => ({ exact: undefined }))
+    const { exact } = await api.search(value).catch(() => ({ exact: undefined }))
     if (exact !== undefined && value === name.value) free.value = !exact
   }, 300)
 })
@@ -60,8 +66,8 @@ async function create() {
   busy.value = true
   error.value = ''
   try {
-    const { id } = await api.createList({ title: name.value, groups: picked.value, others: others.value })
-    emit('created', id)
+    const { id } = await api.createList({ title: name.value, groups: picked.value, others: others.value, jp: jp.value })
+    emit('created', { id, title: name.value })
   } catch (err) {
     error.value = err.message
   } finally {
@@ -78,6 +84,13 @@ async function create() {
         <span v-else-if="free === false" class="taken" role="img" aria-label="This name is taken"><AppIcon name="close" :size="22" /></span>
       </template>
     </TextField>
+    <div class="option">
+      <span class="text">
+        <strong>Servers</strong>
+        <span class="muted">Characters released on</span>
+      </span>
+      <SegmentedToggle v-model="jp" :options="SERVERS" label="Servers" />
+    </div>
     <div class="groups">
       <GroupButton v-for="group in allGroups" :key="group.id" :group="group" :pressed="picked.includes(group.id)" :disabled="covered.has(group.id)" @toggle="toggle(group.id)" />
     </div>
@@ -88,7 +101,7 @@ async function create() {
         <span class="muted">Trainers, staff and rivals</span>
       </span>
       <span class="faces">
-        <UmaPortrait v-for="id in OTHERS" :id="id" :key="id" size="var(--s16)" :tooltip="false" />
+        <UmaPortrait v-for="id in otherSamples" :id="id" :key="id" size="var(--s16)" :tooltip="false" />
       </span>
     </label>
     <p v-if="error" class="error">{{ error }}</p>
@@ -107,24 +120,26 @@ async function create() {
 
 .taken {
   display: flex;
-  color: var(--pink-strong);
+  color: var(--danger);
 }
 
 .groups {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(calc(var(--s12) * 3), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--s10) * 4), 1fr));
   gap: var(--s2);
   overflow-y: auto;
-  padding-top: var(--s2);
+  margin-right: calc(var(--s2) * -1);
+  padding: var(--s2) var(--s2) 0 0;
 }
 
+.option,
 .others {
   display: flex;
   align-items: center;
   gap: var(--s3);
   padding: var(--s2) var(--s3);
   border-radius: var(--radius-small);
-  background: var(--soft);
+  background: var(--card-2);
 }
 
 .others input {
@@ -141,22 +156,40 @@ async function create() {
   display: flex;
   flex-direction: column;
   font-size: var(--text-small);
+  color: var(--muted);
 }
 
 .text strong {
+  color: var(--ink);
   font-size: var(--text-body);
 }
 
+.others {
+  padding-bottom: 0;
+}
+
+.others input,
+.others .text {
+  margin-bottom: var(--s2);
+}
+
 .faces {
+  align-self: flex-end;
   display: flex;
+  padding-top: var(--s1);
 }
 
 .faces > * + * {
-  margin-left: calc(var(--s6) * -1);
+  margin-left: calc(var(--s5) * -1);
+}
+
+.faces :deep(img) {
+  border-radius: 0;
+  background: transparent;
 }
 
 .error {
-  color: var(--pink-strong);
+  color: var(--danger);
   font-weight: 800;
 }
 

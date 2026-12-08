@@ -2,8 +2,8 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import Sortable from 'sortablejs'
 import AppIcon from './AppIcon.vue'
-import RankBadge from './RankBadge.vue'
 import UmaPortrait from './UmaPortrait.vue'
+import { labelOf } from '../catalog.js'
 
 const props = defineProps({
   rank: { type: String, required: true },
@@ -21,6 +21,8 @@ onMounted(() => {
   sortable = Sortable.create(tiles.value, {
     group: 'tiers',
     draggable: '.tile',
+    filter: '.remove',
+    preventOnFilter: false,
     animation: 150,
     forceFallback: true,
     delay: 150,
@@ -43,12 +45,16 @@ onBeforeUnmount(() => sortable?.destroy())
 </script>
 
 <template>
-  <section class="row" :style="{ '--fill': `var(--tier-${rank})`, '--edge': `var(--tier-${rank}-edge)` }" :aria-label="`Tier ${rank}`">
-    <RankBadge :rank="rank" />
+  <section class="row" :style="{ '--tint': `var(--tier-${rank})` }" :aria-label="`Tier ${rank}`">
+    <span class="label">{{ rank }}</span>
     <div ref="tiles" class="tiles" :data-rank="rank">
-      <UmaPortrait v-for="id in ids" :id="id" :key="id" class="tile" :data-id="id" :score="scores?.[id] ?? null" />
+      <UmaPortrait v-for="id in ids" :id="id" :key="id" class="tile" :data-id="id" :score="scores?.[id] ?? null">
+        <button v-if="editable" type="button" class="remove" :aria-label="`Unrank ${labelOf(id)}`" @click.stop="emit('move', { id, rank: 'none', beforeId: null })">
+          <AppIcon name="trash" :size="14" />
+        </button>
+      </UmaPortrait>
       <button v-if="editable" type="button" class="add" :aria-label="`Add umas to ${rank}`" @click="emit('add', rank)">
-        <AppIcon name="plus" :size="18" />
+        <AppIcon name="plus" :size="26" />
       </button>
     </div>
   </section>
@@ -57,48 +63,77 @@ onBeforeUnmount(() => sortable?.destroy())
 <style scoped>
 .row {
   display: flex;
-  align-items: center;
-  gap: var(--s2);
-  min-height: var(--s14);
-  padding: var(--s1) var(--s2);
-  border: 1px solid var(--edge);
+  min-width: 0;
+  overflow: hidden;
   border-radius: var(--radius-small);
-  background: var(--fill);
+  background: var(--card);
 }
 
-.row > :first-child {
+.label {
   flex: none;
-  width: var(--s10);
-  object-fit: contain;
+  display: grid;
+  place-items: center;
+  width: var(--tier-label);
+  background: repeating-linear-gradient(135deg, var(--tint) 0 var(--s4), color-mix(in srgb, var(--tint) 78%, #ffffff) var(--s4) var(--s8));
+  color: var(--bg);
+  font-family: var(--font-display);
+  font-size: var(--text-page);
+  font-weight: 800;
 }
 
 .tiles {
   flex: 1;
   min-width: 0;
-  min-height: var(--s12);
+  min-height: calc(var(--tile) + var(--s4));
   display: flex;
   flex-wrap: wrap;
-  align-content: center;
-  align-items: flex-start;
-  gap: var(--s1);
-  padding: var(--s1) 0;
+  align-content: flex-start;
+  gap: var(--s2);
+  padding: var(--s2);
 }
 
 .add {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   width: var(--tile);
   height: var(--tile);
   padding: 0;
-  border: 2px dashed rgba(90, 95, 114, 0.5);
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.55);
-  color: var(--muted);
+  border: 2px dashed color-mix(in srgb, var(--tint) 55%, var(--line));
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--tint);
 }
 
 .tile {
   cursor: grab;
+}
+
+.remove {
+  position: absolute;
+  top: var(--s1);
+  right: var(--s1);
+  display: grid;
+  place-items: center;
+  width: var(--s6);
+  height: var(--s6);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--danger);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+
+.tile:hover .remove,
+.remove:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.tile.sortable-chosen .remove {
+  display: none;
 }
 
 :global(.sortable-ghost) {

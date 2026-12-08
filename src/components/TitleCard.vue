@@ -1,0 +1,81 @@
+<template>
+  <section class="card">
+    <div class="main">
+      <div class="text">
+        <div class="heading">
+          <h1><slot /></h1>
+          <slot name="badge" />
+        </div>
+        <p v-if="$slots.subtitle" class="kicker"><slot name="subtitle" /></p>
+      </div>
+      <div v-if="$slots.tools" class="tools"><slot name="tools" /></div>
+    </div>
+    <div v-if="$slots.side" class="side"><slot name="side" /></div>
+  </section>
+</template>
+
+<style scoped>
+.card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  overflow: hidden;
+  padding: var(--s4) var(--s5) var(--s4) var(--s6);
+  border-radius: var(--radius-small);
+  background: var(--card);
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--s2);
+  background: linear-gradient(
+    var(--tier-SS) 0 14.3%,
+    var(--tier-S) 14.3% 28.6%,
+    var(--tier-A) 28.6% 42.9%,
+    var(--tier-B) 42.9% 57.1%,
+    var(--tier-C) 57.1% 71.4%,
+    var(--tier-D) 71.4% 85.7%,
+    var(--tier-E) 85.7% 100%
+  );
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+}
+
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.side {
+  flex: none;
+}
+</style>

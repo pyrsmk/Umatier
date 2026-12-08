@@ -6,67 +6,68 @@
   --s4: calc(var(--space) * 4);
   --s5: calc(var(--space) * 5);
   --s6: calc(var(--space) * 6);
+  --s7: calc(var(--space) * 7);
   --s8: calc(var(--space) * 8);
   --s10: calc(var(--space) * 10);
   --s11: calc(var(--space) * 11);
   --s12: calc(var(--space) * 12);
   --s14: calc(var(--space) * 14);
   --s16: calc(var(--space) * 16);
+  --s20: calc(var(--space) * 20);
   --s24: calc(var(--space) * 24);
 
-  --ink: #3b3f4c;
-  --muted: #5a5f72;
-  --line: #dfe7d6;
-  --surface: #ffffff;
+  --bg: #0f1626;
+  --card: #172036;
+  --card-2: #1e2943;
+  --deep: #0a101d;
+  --ink: #edf1fa;
+  --muted: #8e9ab8;
+  --line: #26324f;
   --blue: #2a5dfa;
-  --sky: #4caeff;
-  --pink: #ff79d0;
-  --pink-strong: #e0559a;
-  --yellow: #ffe45c;
-  --soft: #ffeff7;
-  --pale: #f1f8ea;
-  --ok: #2e8b3a;
-  --field-line: #cfe6c0;
-  --dim: rgba(20, 40, 20, 0.45);
-  --bar: linear-gradient(90deg, var(--blue), var(--sky));
-  --button: linear-gradient(90deg, var(--pink-strong), #f06bb4);
-  --ground:
-    radial-gradient(ellipse at 15% 0%, rgba(60, 167, 50, 0.35), transparent 55%),
-    radial-gradient(ellipse at 90% 10%, rgba(168, 207, 30, 0.3), transparent 50%),
-    linear-gradient(#d8f3c6, #f3fbec 520px, #f7fbf3);
+  --blue-light: #6b93ff;
+  --logo-edge: #173aa8;
+  --ok: #8fd97f;
+  --danger: #ff8a9a;
+  --warn: #ffe45c;
+  --dim: rgba(4, 7, 14, 0.72);
 
-  --tier-SS: #fff1a8;
-  --tier-SS-edge: #e8cf5c;
-  --tier-S: #ffe0a3;
-  --tier-S-edge: #ebbd5e;
-  --tier-A: #ffcfb5;
-  --tier-A-edge: #eea57f;
-  --tier-B: #ffcde3;
-  --tier-B-edge: #ec9fc2;
-  --tier-C: #cdeec4;
-  --tier-C-edge: #94cf86;
-  --tier-D: #c8e4fb;
-  --tier-D-edge: #8ec1ec;
-  --tier-E: #e2d4fa;
-  --tier-E-edge: #b9a2ea;
+  --tier-SS: #ffe45c;
+  --tier-S: #ffcf7a;
+  --tier-A: #ffb08a;
+  --tier-B: #ff9cc8;
+  --tier-C: #8fd97f;
+  --tier-D: #7fc0f5;
+  --tier-E: #b9a2ea;
 
-  --radius: 24px;
+  --radius: 20px;
   --radius-small: 12px;
-  --shadow: 0 6px 20px rgba(60, 120, 40, 0.12);
+  --shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
 
-  --font: 'Zen Maru Gothic', sans-serif;
-  --font-title: 'M PLUS Rounded 1c', sans-serif;
-  --font-logo: 'Roboto', sans-serif;
+  --font: 'Inter', system-ui, sans-serif;
+  --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --font-round: 'M PLUS Rounded 1c', system-ui, sans-serif;
+  --font-logo: 'Roboto', 'Helvetica Neue', sans-serif;
   --text-small: 12px;
   --text-body: 14px;
   --text-card: 16px;
-  --text-section: 18px;
-  --text-page: 24px;
+  --text-title: 20px;
+  --text-section: 22px;
+  --text-page: 34px;
+  --text-hero: 56px;
 
   --bar-height: var(--s14);
-  --menu-height: var(--s12);
   --column: calc(var(--s24) * 10);
-  --tile: var(--s10);
+  --tile: calc(var(--s10) * 3);
+  --tier-label: var(--s20);
+}
+
+@media (max-width: 560px) {
+  :root {
+    --tile: var(--s20);
+    --tier-label: var(--s12);
+    --text-page: 28px;
+    --text-hero: 40px;
+  }
 }
 
 * {
@@ -74,7 +75,7 @@
 }
 
 html {
-  background: #cfe7c0;
+  background: var(--bg);
 }
 
 body {
@@ -83,22 +84,25 @@ body {
   font-size: var(--text-body);
   line-height: 1.5;
   color: var(--ink);
+  background: var(--bg);
   -webkit-tap-highlight-color: transparent;
 }
 
 #app {
   min-height: 100dvh;
-  background: var(--ground);
-  background-attachment: fixed;
+  background: var(--bg);
 }
 
 h1,
 h2,
 h3 {
   margin: 0;
-  font-family: var(--font-title);
+  font-family: var(--font-display);
   font-weight: 800;
-  line-height: 1.2;
+  line-height: 1.05;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  text-wrap: balance;
 }
 
 h1 {
@@ -110,7 +114,7 @@ h2 {
 }
 
 h3 {
-  font-size: var(--text-card);
+  font-size: var(--text-title);
 }
 
 p {
@@ -131,13 +135,18 @@ button {
   cursor: pointer;
 }
 
+:focus-visible {
+  outline: 2px solid var(--tier-SS);
+  outline-offset: 2px;
+}
+
 .page {
   display: flex;
   flex-direction: column;
   gap: var(--s4);
   max-width: var(--column);
   margin: 0 auto;
-  padding: var(--s4) var(--s4) calc(var(--menu-height) + var(--s6));
+  padding: var(--s6) var(--s4) var(--s10);
 }
 
 .stack {
@@ -150,11 +159,40 @@ button {
   color: var(--muted);
 }
 
+.kicker {
+  color: var(--muted);
+  font-size: var(--text-small);
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
 .panel {
   padding: var(--s4);
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: var(--shadow);
+  border-radius: var(--radius-small);
+  background: var(--card);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--s24) * 4.5)), 1fr));
+  gap: var(--s3);
+}
+
+.fade-in {
+  animation: fade-in 0.35s ease both;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-in {
+    animation: none;
+  }
 }
 
 .sr-only {

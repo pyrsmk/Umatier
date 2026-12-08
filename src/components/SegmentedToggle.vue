@@ -1,18 +1,18 @@
 <script setup>
 import { computed } from 'vue'
-import { server } from '../server.js'
 
-const OPTIONS = [
-  { id: 'global', label: 'Global' },
-  { id: 'jp', label: 'JP' },
-]
+const props = defineProps({
+  options: { type: Array, required: true },
+  label: { type: String, required: true },
+})
+const model = defineModel({ required: true })
 
-const selected = computed(() => OPTIONS.findIndex((option) => option.id === server.value))
+const selected = computed(() => props.options.findIndex((option) => option.value === model.value))
 </script>
 
 <template>
-  <div class="toggle" role="group" aria-label="Server" :style="{ '--selected': selected, '--count': OPTIONS.length }">
-    <button v-for="option in OPTIONS" :key="option.id" type="button" :aria-pressed="server === option.id" @click="server = option.id">
+  <div class="toggle" role="group" :aria-label="label" :style="{ '--selected': selected, '--count': options.length }">
+    <button v-for="option in options" :key="String(option.value)" type="button" :aria-pressed="model === option.value" @click="model = option.value">
       {{ option.label }}
     </button>
   </div>
@@ -26,7 +26,7 @@ const selected = computed(() => OPTIONS.findIndex((option) => option.id === serv
   grid-auto-flow: column;
   padding: var(--s1);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.22);
+  background: var(--deep);
 }
 
 .toggle::before {
@@ -46,13 +46,15 @@ button {
   position: relative;
   min-width: var(--s11);
   height: var(--s8);
-  padding: 0 var(--s3);
+  padding: 0 var(--s4);
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: #ffffff;
+  color: var(--ink);
+  font-family: var(--font-round);
   font-size: var(--text-small);
   font-weight: 800;
+  white-space: nowrap;
   transition: color 0.25s ease;
 }
 

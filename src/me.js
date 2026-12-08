@@ -1,6 +1,6 @@
 import { reactive } from 'vue'
 import { api, ApiError } from './api.js'
-import { refreshSession, signedIn, signOut as endSession } from './auth.js'
+import { refreshSession, returningFromSignIn, signedIn, signOut as endSession } from './auth.js'
 import { flush } from './outbox.js'
 
 const KEY = 'umatier:profile'
@@ -32,6 +32,8 @@ export async function signOut() {
   remember(null)
 }
 
-export const ready = refreshSession()
-  .then(loadMe)
-  .then(() => flush())
+const resuming = returningFromSignIn || (Boolean(me.profile) && !signedIn.value)
+
+export const ready = resuming ? refreshSession().then(loadMe) : Promise.resolve(me.profile)
+
+ready.then(() => (resuming ? null : loadMe())).then(() => flush())

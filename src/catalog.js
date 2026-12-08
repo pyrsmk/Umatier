@@ -1,10 +1,11 @@
 import data from './data/umas.json'
-import { server } from './server.js'
 
 const characters = new Map(data.characters.map((character) => [character.id, character]))
 const outfits = new Map(data.outfits.map((outfit) => [outfit.id, outfit]))
 
 export const groups = data.groups
+
+export const otherSamples = data.others
 
 const outfitsOf = (group) => data.outfits.filter((outfit) => outfit.groups.includes(group))
 
@@ -17,6 +18,8 @@ export const groupsLabel = (list) => [...list.groups.map((id) => groupLabels.get
 
 export const imageOf = (id) => `/umas/${id}.webp`
 
+export const faceOf = (id) => `/umas/faces/${id}.webp`
+
 export function nameOf(id) {
   const outfit = outfits.get(id)
   return outfit ? characters.get(outfit.char).name : 'Unknown uma'
@@ -27,16 +30,18 @@ export function labelOf(id) {
   return title ? `${nameOf(id)} · ${title}` : nameOf(id)
 }
 
-export function isVisible(id) {
+export function isVisible(id, list) {
   const outfit = outfits.get(id)
-  return Boolean(outfit) && (server.value === 'jp' || outfit.global)
+  return Boolean(outfit) && (list.jp || outfit.global)
 }
+
+export const visibleIn = (list, ids) => ids.filter((id) => isVisible(id, list))
 
 export function candidatesFor(list) {
   return data.outfits
-    .filter((outfit) => isVisible(outfit.id))
+    .filter((outfit) => isVisible(outfit.id, list))
     .filter((outfit) => (characters.get(outfit.char).other ? list.others : outfit.groups.some((group) => list.groups.includes(group))))
     .map((outfit) => outfit.id)
 }
 
-export const avatars = () => data.outfits.filter((outfit) => outfit.groups.includes('uniform') && isVisible(outfit.id)).map((outfit) => outfit.id)
+export const avatars = () => data.outfits.filter((outfit) => outfit.groups.includes('uniform')).map((outfit) => outfit.id)

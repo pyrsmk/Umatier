@@ -15,7 +15,7 @@ export default defineConfig(({ mode }) => {
         srcDir: 'src',
         filename: 'sw.js',
         registerType: 'autoUpdate',
-        injectManifest: { globPatterns: ['**/*.{js,css,html,svg,woff2}', 'ranks/*.png', '*.png'] },
+        injectManifest: { globPatterns: ['**/*.{js,css,html,svg,woff2}', '*.png'] },
         devOptions: { enabled: true, type: 'module' },
         manifest: {
           name: 'Umatier',
@@ -25,7 +25,7 @@ export default defineConfig(({ mode }) => {
           start_url: '/',
           display: 'standalone',
           orientation: 'portrait',
-          background_color: '#d8f3c6',
+          background_color: '#0f1626',
           theme_color: '#2a5dfa',
           icons: [
             { src: '/pwa-192.png', sizes: '192x192', type: 'image/png' },

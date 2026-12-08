@@ -5,6 +5,7 @@ import AppLogo from '../components/AppLogo.vue'
 import UmaPortrait from '../components/UmaPortrait.vue'
 import { client, signInWithGoogle } from '../auth.js'
 import { avatars } from '../catalog.js'
+import { RANKS } from '../tiers.js'
 
 const route = useRoute()
 const error = ref('')
@@ -23,8 +24,8 @@ async function google() {
 
 <template>
   <main class="signin">
-    <div class="faces" aria-hidden="true">
-      <UmaPortrait v-for="id in faces" :id="id" :key="id" size="var(--s16)" :tooltip="false" />
+    <div class="mosaic" aria-hidden="true">
+      <UmaPortrait v-for="(id, index) in faces" :id="id" :key="id" size="100%" :tooltip="false" :style="{ '--tint': `var(--tier-${RANKS[index % RANKS.length]})` }" />
     </div>
     <div class="brand">
       <AppLogo big />
@@ -56,19 +57,38 @@ async function google() {
   max-width: var(--column);
   min-height: 100dvh;
   margin: 0 auto;
-  padding: var(--s12) var(--s6) var(--s8);
+  padding: var(--s8) var(--s4);
   text-align: center;
 }
 
-.faces {
+.mosaic {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--s3);
-  justify-items: center;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--s2);
+  width: 100%;
 }
 
-.faces > :nth-child(even) {
-  margin-top: var(--s4);
+.mosaic::after {
+  content: '';
+  position: absolute;
+  inset: 40% 0 0;
+  background: linear-gradient(transparent, var(--bg));
+}
+
+.mosaic :deep(img) {
+  height: auto;
+  aspect-ratio: 1;
+}
+
+@media (max-width: 560px) {
+  .mosaic {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .mosaic > :nth-child(n + 9) {
+    display: none;
+  }
 }
 
 .brand {
@@ -78,7 +98,18 @@ async function google() {
   align-items: center;
   justify-content: center;
   gap: var(--s3);
-  font-size: var(--text-card);
+  position: relative;
+  margin-top: calc(var(--s12) * -1);
+}
+
+.brand p {
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: var(--text-section);
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  text-wrap: balance;
 }
 
 .actions {
@@ -95,21 +126,24 @@ async function google() {
   justify-content: center;
   gap: var(--s3);
   width: 100%;
+  max-width: calc(var(--s24) * 4.5);
   min-height: var(--s14);
-  border: 1px solid #dadce0;
+  border: 0;
   border-radius: 999px;
   background: #ffffff;
   color: #1f1f1f;
+  font-family: var(--font-round);
   font-size: var(--text-card);
   font-weight: 800;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
 
 .browse {
   display: flex;
   align-items: center;
   min-height: var(--s11);
-  font-weight: 800;
+  color: var(--ink);
+  font-weight: 600;
+  text-underline-offset: 3px;
 }
 
 .small {
@@ -118,7 +152,7 @@ async function google() {
 }
 
 .error {
-  color: var(--pink-strong);
+  color: var(--danger);
   font-weight: 800;
 }
 </style>

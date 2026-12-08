@@ -1,4 +1,5 @@
-import { accessToken } from './auth.js'
+import { accessToken, refreshSession } from './auth.js'
+import { tracked } from './loading.js'
 
 const MESSAGES = {
   list_exists: 'A list with this name already exists.',
@@ -28,7 +29,9 @@ export class ApiError extends Error {
   }
 }
 
-async function request(path, options = {}) {
+const request = (path, options) => tracked(() => send(path, options))
+
+async function send(path, options = {}, retried = false) {
   const token = await accessToken()
   let res
   try {
@@ -42,6 +45,10 @@ async function request(path, options = {}) {
   } catch {
     throw new OfflineError()
   }
+  if (res.status === 401 && token && !retried) {
+    await refreshSession()
+    return send(path, options, true)
+  }
   const data = await res.json().catch(() => ({}))
   if (!res.ok) throw new ApiError(data.code, res.status, data)
   return data
@@ -50,14 +57,15 @@ async function request(path, options = {}) {
 const json = (method, payload) => ({ method, body: JSON.stringify(payload) })
 
 export const api = {
-  lists: ({ q = '', sort = 'popular' } = {}) => request(`/lists?${new URLSearchParams({ q, sort })}`),
+  lists: (sort) => request(`/lists?${new URLSearchParams({ sort })}`),
+  search: (q) => request(`/lists?${new URLSearchParams({ q })}`),
   createList: (payload) => request('/lists', json('POST', payload)),
-  list: (id) => request(`/lists/${id}`),
+  list: (ref, user) => request(`/lists/${ref}${user ? `?${new URLSearchParams({ user })}` : ''}`),
   trainers: (id) => request(`/lists/${id}/trainers`),
   saveRanking: (id, tiers) => request(`/lists/${id}/ranking`, json('PUT', { tiers })),
   leave: (id) => request(`/lists/${id}/ranking`, { method: 'DELETE' }),
-  ranking: (listId, userId) => request(`/rankings/${listId}/${userId}`),
-  profile: (id) => request(`/profiles/${id}`),
+  profile: (ref) => request(`/profiles/${ref}`),
+  profileRankings: (ref) => request(`/profiles/${ref}/rankings`),
   me: () => request('/me'),
   saveMe: (profile) => request('/me', json('PUT', profile)),
   nameAvailable: (name) => request(`/names/${encodeURIComponent(name)}`).then((data) => data.available),

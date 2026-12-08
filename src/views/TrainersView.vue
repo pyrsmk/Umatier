@@ -7,9 +7,9 @@ import SearchField from '../components/SearchField.vue'
 import UmaPortrait from '../components/UmaPortrait.vue'
 import { api } from '../api.js'
 import { ago, count } from '../format.js'
+import { rankingPath } from '../links.js'
 
 const route = useRoute()
-const id = route.params.id
 const data = ref(null)
 const query = ref('')
 const error = ref('')
@@ -20,7 +20,7 @@ const shown = computed(() => {
 })
 
 api
-  .trainers(id)
+  .trainers(route.params.list)
   .then((result) => (data.value = result))
   .catch((err) => (error.value = err.message))
 </script>
@@ -28,14 +28,14 @@ api
 <template>
   <main class="page">
     <template v-if="data">
-      <div class="stack">
-        <PageTitle>{{ count(data.list.trainers) }} {{ data.list.trainers === 1 ? 'trainer' : 'trainers' }}</PageTitle>
-        <p class="muted">ranked <strong>{{ data.list.title }}</strong></p>
-      </div>
-      <SearchField v-model="query" placeholder="Find a trainer" />
-      <div class="panel people">
-        <RouterLink v-for="trainer in shown" :key="trainer.id" :to="`/l/${id}/u/${trainer.id}`" class="person">
-          <UmaPortrait :id="trainer.avatar" size="var(--s11)" :tooltip="false" />
+      <PageTitle class="fade-in">
+        {{ count(data.list.trainers) }} {{ data.list.trainers === 1 ? 'trainer' : 'trainers' }}
+        <template #subtitle>ranked {{ data.list.title }}</template>
+      </PageTitle>
+      <SearchField v-model="query" class="fade-in" placeholder="Find a trainer" />
+      <div class="panel people fade-in">
+        <RouterLink v-for="trainer in shown" :key="trainer.id" :to="rankingPath(data.list, trainer)" class="person">
+          <UmaPortrait :id="trainer.avatar" size="var(--s11)" :tooltip="false" face />
           <span class="who">
             <strong>{{ trainer.name }}</strong>
             <span class="muted">Updated {{ ago(trainer.updatedAt) }}</span>
@@ -63,7 +63,7 @@ api
   display: flex;
   align-items: center;
   gap: var(--s3);
-  padding: var(--s3);
+  padding: var(--s3) var(--s4);
   color: var(--ink);
   text-decoration: none;
 }
@@ -78,9 +78,15 @@ api
   display: flex;
   flex-direction: column;
   font-size: var(--text-small);
+  color: var(--muted);
 }
 
 .who strong {
-  font-size: var(--text-card);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  letter-spacing: 0.4px;
+  line-height: 1.1;
+  text-transform: uppercase;
 }
 </style>

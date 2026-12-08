@@ -14,20 +14,25 @@ const props = defineProps({
 })
 const emit = defineEmits(['close', 'add'])
 
+const DESKTOP = window.matchMedia('(hover: hover) and (pointer: fine)').matches
+
 const query = ref('')
 const multi = ref(false)
 const selected = ref([])
 
+const sorted = computed(() => [...props.candidates].sort((a, b) => labelOf(a).localeCompare(labelOf(b))))
+
 const shown = computed(() => {
   const words = query.value.toLowerCase().trim()
-  return words ? props.candidates.filter((id) => labelOf(id).toLowerCase().includes(words)) : props.candidates
+  return words ? sorted.value.filter((id) => labelOf(id).toLowerCase().includes(words)) : sorted.value
 })
 
 watch(
   () => props.open,
-  () => {
+  (open) => {
+    if (!open) return
     query.value = ''
-    multi.value = false
+    multi.value = DESKTOP
     selected.value = []
   },
 )
@@ -44,7 +49,7 @@ function pick(id) {
 </script>
 
 <template>
-  <BottomSheet :open="open" title="Unranked umas" @close="emit('close')">
+  <BottomSheet :open="open" title="Unranked umas" centered @close="emit('close')">
     <SearchField v-model="query" placeholder="Search an uma" />
     <div v-if="multi" class="selection">
       <span class="count"><AppIcon name="check" :size="14" />{{ selected.length }} selected</span>
@@ -61,13 +66,13 @@ function pick(id) {
         :aria-selected="selected.includes(id)"
         @click="pick(id)"
       >
-        <UmaPortrait :id="id" size="var(--s16)" :tooltip="false" :selected="selected.includes(id)" />
+        <UmaPortrait :id="id" size="var(--s20)" :tooltip="false" :selected="selected.includes(id)" />
         <span class="name">{{ nameOf(id) }}</span>
       </button>
       <p v-if="!shown.length" class="empty muted">No unranked uma matches.</p>
     </div>
     <template v-if="multi" #footer>
-      <AppButton class="add" :disabled="!selected.length" @click="emit('add', selected)">Add {{ selected.length }} to {{ rank }}</AppButton>
+      <AppButton class="add" :disabled="!selected.length" @click="emit('add', selected)">Add to {{ rank }} rank</AppButton>
     </template>
   </BottomSheet>
 </template>
@@ -102,7 +107,7 @@ function pick(id) {
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(var(--s24), 1fr));
   gap: var(--s3) var(--s2);
   min-height: 0;
   overflow-y: auto;
@@ -116,14 +121,19 @@ function pick(id) {
   padding: 0;
   border: 0;
   background: transparent;
+  color: var(--muted);
   user-select: none;
   -webkit-touch-callout: none;
+}
+
+.option[aria-selected='true'] {
+  color: var(--ink);
 }
 
 .name {
   max-width: 100%;
   font-size: var(--text-small);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
   text-align: center;
 }

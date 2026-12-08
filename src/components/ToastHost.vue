@@ -19,7 +19,7 @@ import { message } from '../toast.js'
   padding: var(--s2) var(--s4);
   border-radius: 999px;
   background: var(--ink);
-  color: #ffffff;
+  color: var(--bg);
   font-weight: 800;
   white-space: nowrap;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);

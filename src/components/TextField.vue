@@ -21,10 +21,14 @@ const model = defineModel({ type: String, default: '' })
   gap: var(--s3);
   min-height: var(--s12);
   padding: 0 var(--s3) 0 var(--s4);
-  border: 2px solid var(--field-line);
+  border: 2px solid var(--line);
   border-radius: var(--radius-small);
-  background: var(--surface);
+  background: var(--card);
   color: var(--muted);
+}
+
+.field:focus-within {
+  border-color: var(--blue);
 }
 
 input {
@@ -37,7 +41,7 @@ input {
   background: transparent;
   color: var(--ink);
   font-size: var(--text-card);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 input::-webkit-search-cancel-button {
@@ -46,6 +50,6 @@ input::-webkit-search-cancel-button {
 
 input::placeholder {
   color: var(--muted);
-  font-weight: 500;
+  font-weight: 400;
 }
 </style>

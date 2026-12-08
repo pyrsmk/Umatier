@@ -12,10 +12,10 @@ const emit = defineEmits(['toggle'])
 
 <template>
   <button type="button" class="group" :aria-pressed="pressed" :disabled="disabled" @click="emit('toggle')">
-    <span class="samples">
+    <span class="label">{{ group.label }}</span>
+    <span class="samples" :class="{ spread: group.id !== 'uniform' }">
       <UmaPortrait v-for="id in group.samples" :id="id" :key="id" size="var(--s16)" :tooltip="false" />
     </span>
-    <span class="label">{{ group.label }}</span>
     <span v-if="pressed" class="check"><AppIcon name="check" :size="12" /></span>
   </button>
 </template>
@@ -26,21 +26,22 @@ const emit = defineEmits(['toggle'])
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--s2);
-  padding: var(--s2) var(--s1);
+  gap: var(--s1);
+  padding: var(--s2) 0 0;
   border: 2px solid var(--line);
   border-radius: var(--radius-small);
-  background: var(--pale);
+  background: var(--card-2);
+  color: var(--ink);
 }
 
 .group[aria-pressed='true'] {
   border-color: var(--blue);
-  background: var(--soft);
+  background: color-mix(in srgb, var(--blue) 18%, var(--card));
 }
 
 .group:disabled {
   cursor: default;
-  opacity: 0.4;
+  opacity: 0.35;
 }
 
 .samples {
@@ -48,12 +49,49 @@ const emit = defineEmits(['toggle'])
 }
 
 .samples > * + * {
-  margin-left: calc(var(--s8) * -1);
+  margin-left: calc(var(--s5) * -1);
+}
+
+.samples.spread {
+  position: relative;
+  align-self: stretch;
+  height: var(--s16);
+  overflow: hidden;
+  border-radius: 0 0 calc(var(--radius-small) - 2px) calc(var(--radius-small) - 2px);
+}
+
+.samples.spread > * {
+  position: absolute;
+  bottom: 0;
+  margin: 0;
+}
+
+.samples.spread > :first-child {
+  left: 0;
+}
+
+.samples.spread > :nth-child(2) {
+  left: 50%;
+  z-index: 1;
+  transform: translateX(-50%);
+}
+
+.samples.spread > :last-child {
+  right: 0;
+}
+
+.samples :deep(img) {
+  border-radius: 0;
+  background: transparent;
 }
 
 .label {
-  font-size: var(--text-small);
+  font-family: var(--font-display);
+  font-size: var(--text-body);
   font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  padding: 0 var(--s1);
   white-space: nowrap;
 }
 

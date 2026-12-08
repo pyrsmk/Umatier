@@ -2,7 +2,10 @@ export const RANKS = ['SS', 'S', 'A', 'B', 'C', 'D', 'E']
 
 export const emptyTiers = () => Object.fromEntries(RANKS.map((rank) => [rank, []]))
 
-export const rankOfScore = (score) => RANKS[7 - Math.min(7, Math.max(1, Math.round(score)))]
+const BEST = 10
+const STEP = 1.5
+
+export const rankOfScore = (score) => RANKS[Math.min(RANKS.length - 1, Math.max(0, Math.round((BEST - score) / STEP)))]
 
 export function communityTiers(scores) {
   const tiers = emptyTiers()
