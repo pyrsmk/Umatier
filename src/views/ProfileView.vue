@@ -2,11 +2,12 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppButton from '../components/AppButton.vue'
+import AppIcon from '../components/AppIcon.vue'
 import AppSpinner from '../components/AppSpinner.vue'
 import ListCard from '../components/ListCard.vue'
 import UmaPortrait from '../components/UmaPortrait.vue'
 import { api } from '../api.js'
-import { isVisible, nameOf, visibleIn } from '../catalog.js'
+import { groupsLabel, visibleIn } from '../catalog.js'
 import { monthYear } from '../format.js'
 import { profilePath, rankingPath } from '../links.js'
 import { me, signOut } from '../me.js'
@@ -41,11 +42,6 @@ watch(
   { immediate: true },
 )
 
-function topPick({ list, tiers }) {
-  const first = placed(tiers).find((id) => isVisible(id, list))
-  return first ? `Top pick: ${nameOf(first)}` : 'Nothing placed yet'
-}
-
 async function leave() {
   await signOut()
   router.push('/')
@@ -53,12 +49,15 @@ async function leave() {
 </script>
 
 <template>
-  <main class="page">
+  <main class="page profile">
     <template v-if="profile">
       <section class="panel header fade-in">
         <UmaPortrait :id="profile.avatar" size="var(--s24)" face class="avatar" />
         <div class="who">
-          <h1>{{ profile.name }}</h1>
+          <div class="name">
+            <h1>{{ profile.name }}</h1>
+            <RouterLink v-if="self" to="/setup" class="edit" aria-label="Edit profile"><AppIcon name="edit" :size="20" /></RouterLink>
+          </div>
           <span class="muted">Trainer since {{ monthYear(profile.createdAt) }}</span>
         </div>
         <div v-if="rankings" class="stats fade-in">
@@ -66,30 +65,41 @@ async function leave() {
           <span><strong>{{ umasPlaced }}</strong>umas placed</span>
         </div>
       </section>
-      <div v-if="self" class="actions">
-        <AppButton variant="ghost" to="/setup">Edit profile</AppButton>
-        <AppButton variant="ghost" @click="leave">Sign out</AppButton>
-      </div>
-      <h2>Lists ranked</h2>
-      <AppSpinner v-if="!rankings" />
-      <div v-else class="cards fade-in">
-        <ListCard
-          v-for="ranking in rankings"
-          :key="ranking.list.id"
-          :to="rankingPath(ranking.list, profile)"
-          :title="ranking.list.title"
-          :meta="topPick(ranking)"
-          :previews="visibleIn(ranking.list, placed(ranking.tiers))"
-          :count="ranking.list.trainers"
-        />
-      </div>
-      <p v-if="rankings && !rankings.length" class="muted fade-in">No list ranked yet.</p>
+      <section class="section">
+        <h2>Lists ranked</h2>
+        <AppSpinner v-if="!rankings" />
+        <div v-else class="cards fade-in">
+          <ListCard
+            v-for="ranking in rankings"
+            :key="ranking.list.id"
+            :to="rankingPath(ranking.list, profile)"
+            :title="ranking.list.title"
+            :meta="groupsLabel(ranking.list)"
+            meta-icon="outfit"
+            :previews="visibleIn(ranking.list, ranking.list.top)"
+            :count="ranking.list.trainers"
+          />
+        </div>
+        <p v-if="rankings && !rankings.length" class="muted fade-in">No list ranked yet.</p>
+      </section>
+      <AppButton v-if="self" variant="ghost" class="sign-out" @click="leave">Sign out</AppButton>
     </template>
     <p v-else-if="error" class="muted">{{ error }}</p>
   </main>
 </template>
 
 <style scoped>
+.profile {
+  gap: var(--s10);
+  padding-top: var(--s10);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
 .header {
   display: flex;
   flex-wrap: wrap;
@@ -108,6 +118,33 @@ async function leave() {
   display: flex;
   flex-direction: column;
   gap: var(--s1);
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-width: 0;
+}
+
+.edit {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--s10);
+  height: var(--s10);
+  border-radius: 50%;
+  color: var(--muted);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+@media (hover: hover) {
+  .edit:hover {
+    background: var(--card-2);
+    color: var(--ink);
+  }
 }
 
 .who h1 {
@@ -141,6 +178,11 @@ async function leave() {
 }
 
 @media (max-width: 560px) {
+  .profile {
+    gap: var(--s4);
+    padding-top: var(--s6);
+  }
+
   .avatar :deep(img) {
     width: var(--s20);
     height: var(--s20);
@@ -155,12 +197,7 @@ async function leave() {
   }
 }
 
-.actions {
-  display: flex;
-  gap: var(--s3);
-}
-
-.actions > * {
-  flex: 1;
+.sign-out {
+  align-self: center;
 }
 </style>

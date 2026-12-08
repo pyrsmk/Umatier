@@ -63,11 +63,9 @@ export const profileByRef = (ref) => (isUuid(ref) ? profileOf(ref) : profileByNa
 
 export function profileRankings(userId) {
   return query(
-    `select r.tiers, r.updated_at as "updatedAt",
-            json_build_object('id', l.id, 'title', l.title, 'groups', l.groups, 'others', l.others, 'jp', l.jp,
-                              'trainers', (select count(*)::int from rankings x where x.list_id = l.id)) as list
+    `select r.tiers, r.updated_at as "updatedAt", row_to_json(l) as list
        from rankings r
-       join lists l on l.id = r.list_id
+       join (${SUMMARY}) l on l.id = r.list_id
       where r.user_id = $1
       order by r.updated_at desc`,
     [userId],
