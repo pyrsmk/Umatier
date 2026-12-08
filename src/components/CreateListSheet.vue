@@ -78,33 +78,35 @@ async function create() {
 
 <template>
   <BottomSheet :open="open" title="New list" centered @close="emit('close')">
-    <TextField v-model="name" placeholder="List name">
-      <template #after>
-        <span v-if="free === true" class="free" role="img" aria-label="This name is free"><AppIcon name="check" :size="22" /></span>
-        <span v-else-if="free === false" class="taken" role="img" aria-label="This name is taken"><AppIcon name="close" :size="22" /></span>
-      </template>
-    </TextField>
-    <div class="option">
-      <span class="text">
-        <strong>Servers</strong>
-        <span class="muted hint">Characters released on</span>
-      </span>
-      <SegmentedToggle v-model="jp" :options="SERVERS" label="Servers" />
+    <div class="content">
+      <TextField v-model="name" placeholder="List name">
+        <template #after>
+          <span v-if="free === true" class="free" role="img" aria-label="This name is free"><AppIcon name="check" :size="22" /></span>
+          <span v-else-if="free === false" class="taken" role="img" aria-label="This name is taken"><AppIcon name="close" :size="22" /></span>
+        </template>
+      </TextField>
+      <div class="option">
+        <span class="text">
+          <strong>Servers</strong>
+          <span class="muted hint">Characters released on</span>
+        </span>
+        <SegmentedToggle v-model="jp" :options="SERVERS" label="Servers" />
+      </div>
+      <div class="groups">
+        <GroupButton v-for="group in allGroups" :key="group.id" :group="group" :pressed="picked.includes(group.id)" :disabled="covered.has(group.id)" @toggle="toggle(group.id)" />
+      </div>
+      <label class="others">
+        <input v-model="others" type="checkbox" />
+        <span class="text">
+          <strong>Include other characters</strong>
+          <span class="muted">Trainers, staff and rivals</span>
+        </span>
+        <span class="faces">
+          <UmaPortrait v-for="id in otherSamples" :id="id" :key="id" size="var(--face)" />
+        </span>
+      </label>
+      <p v-if="error" class="error">{{ error }}</p>
     </div>
-    <div class="groups">
-      <GroupButton v-for="group in allGroups" :key="group.id" :group="group" :pressed="picked.includes(group.id)" :disabled="covered.has(group.id)" @toggle="toggle(group.id)" />
-    </div>
-    <label class="others">
-      <input v-model="others" type="checkbox" />
-      <span class="text">
-        <strong>Include other characters</strong>
-        <span class="muted">Trainers, staff and rivals</span>
-      </span>
-      <span class="faces">
-        <UmaPortrait v-for="id in otherSamples" :id="id" :key="id" size="var(--face)" />
-      </span>
-    </label>
-    <p v-if="error" class="error">{{ error }}</p>
     <template #footer>
       <AppButton variant="ghost" class="cancel" @click="emit('close')">Cancel</AppButton>
       <AppButton class="create" :disabled="!canCreate" @click="create">Create list</AppButton>
@@ -121,6 +123,10 @@ async function create() {
 .taken {
   display: flex;
   color: var(--danger);
+}
+
+.content {
+  display: contents;
 }
 
 .groups {
@@ -203,8 +209,21 @@ async function create() {
 }
 
 @media (max-width: 560px) {
+  .content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s4);
+    min-height: 0;
+    overflow-y: auto;
+    margin-right: calc(var(--s2) * -1);
+    padding-right: var(--s2);
+  }
+
   .groups {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: visible;
+    margin-right: 0;
+    padding-right: 0;
   }
 
   .hint {
