@@ -12,6 +12,7 @@
   "rewrites": [
     { "source": "/l/:list/u/:user", "destination": "/api/share?list=:list&user=:user" },
     { "source": "/l/:list", "destination": "/api/share?list=:list" },
+    { "source": "/u/:user", "destination": "/api/share?user=:user" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }
