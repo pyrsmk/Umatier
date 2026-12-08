@@ -25,6 +25,7 @@ defineProps({ title: { type: String, required: true } })
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--s2) var(--s4);
+  min-height: calc(var(--space) * 50);
   overflow: hidden;
   padding: var(--s4) var(--s5) var(--s4) var(--s6);
   border-radius: var(--radius-small);
@@ -49,8 +50,10 @@ defineProps({ title: { type: String, required: true } })
 
 .main {
   grid-area: 1 / 1 / 3 / 2;
+  align-self: stretch;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: var(--s3);
 }
 
@@ -79,6 +82,8 @@ defineProps({ title: { type: String, required: true } })
 
 .side {
   grid-area: 1 / 2;
+  align-self: start;
+  justify-self: end;
 }
 
 .note {
@@ -95,6 +100,7 @@ defineProps({ title: { type: String, required: true } })
   .card {
     align-items: start;
     gap: var(--s3);
+    min-height: 0;
   }
 
   .main {
