@@ -23,6 +23,7 @@ const popular = ref(null)
 const fresh = ref(null)
 const loading = ref(false)
 const creating = ref(false)
+const draft = ref('')
 let timer = null
 
 const typed = computed(() => query.value.trim())
@@ -70,8 +71,9 @@ const loadBlock =(sort, target) =>
 loadBlock('popular', popular)
 loadBlock('new', fresh)
 
-function startCreating() {
+function startCreating(title) {
   if (!signedIn.value) return router.push({ path: '/signin', query: { next: route.fullPath } })
+  draft.value = title
   creating.value = true
 }
 </script>
@@ -89,7 +91,7 @@ function startCreating() {
     <section v-if="typed && !exact && !loading" class="panel create fade-in">
       <h2>No list called “{{ typed }}” yet</h2>
       <p class="muted">List names are unique, and this one is free. Start it and everyone can rank it.</p>
-      <AppButton :disabled="!online" @click="startCreating"><AppIcon name="plus" :size="16" />Create this list</AppButton>
+      <AppButton :disabled="!online" @click="startCreating(typed)"><AppIcon name="plus" :size="16" />Create this list</AppButton>
     </section>
     <template v-for="block in blocks" :key="block.id">
       <section v-if="!block.lists || block.lists.length" class="section">
@@ -110,7 +112,8 @@ function startCreating() {
       </section>
     </template>
     <p v-if="!typed && popular && !popular.length" class="muted">No list yet. Search a name to start the very first one.</p>
-    <CreateListSheet :open="creating" :title="typed" @close="creating = false" @created="(list) => router.push(editPath(list))" />
+    <AppButton v-if="!typed && popular" class="new" :disabled="!online" @click="startCreating('')"><AppIcon name="plus" :size="16" />Create a new list</AppButton>
+    <CreateListSheet :open="creating" :title="draft" @close="creating = false" @created="(list) => router.push(editPath(list))" />
   </main>
 </template>
 
@@ -125,6 +128,10 @@ function startCreating() {
   flex: none;
   width: var(--s11);
   height: var(--s11);
+}
+
+.new {
+  align-self: center;
 }
 
 .create {
