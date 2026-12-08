@@ -4,6 +4,8 @@ import { CacheFirst, NetworkFirst } from 'workbox-strategies'
 import { ExpirationPlugin } from 'workbox-expiration'
 import { CacheableResponsePlugin } from 'workbox-cacheable-response'
 
+const UMAS_CACHE = 'umatier-umas-2'
+
 cleanupOutdatedCaches()
 precacheAndRoute(self.__WB_MANIFEST)
 
@@ -12,7 +14,7 @@ registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html'), { denyl
 registerRoute(
   ({ url }) => url.pathname.startsWith('/umas/'),
   new CacheFirst({
-    cacheName: 'umatier-umas',
+    cacheName: UMAS_CACHE,
     plugins: [new CacheableResponsePlugin({ statuses: [200] }), new ExpirationPlugin({ maxEntries: 2000 })],
   }),
 )
@@ -27,4 +29,7 @@ registerRoute(
 )
 
 self.addEventListener('install', () => self.skipWaiting())
-self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()))
+self.addEventListener('activate', (event) => {
+  const stale = caches.keys().then((keys) => Promise.all(keys.filter((key) => key.startsWith('umatier-umas') && key !== UMAS_CACHE).map((key) => caches.delete(key))))
+  event.waitUntil(stale.then(() => self.clients.claim()))
+})

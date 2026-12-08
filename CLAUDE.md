@@ -28,6 +28,7 @@ Commandes : voir [DEVELOPMENT.md](DEVELOPMENT.md). La synchro du catalogue passe
 - L'unicité des noms de liste repose sur `title_key` (minuscules, sans accents ni ponctuation), calculé par `shared/text.js`. Les adresses utilisent ce même calcul (`slugOf`) : `/l/<liste>` et `/l/<liste>/u/<trainer>`, où le trainer est son nom en minuscules. L'API accepte aussi l'identifiant à la place du nom, pour les anciens liens.
 - Le client ne peut rien importer depuis `api/` : en dev, toute requête `/api/…` part vers les fonctions serverless. Le code commun vit dans `shared/`.
 - Les réécritures `/l/…` vers `api/share.js` n'existent que sur Vercel ; en local, l'app sert ces routes sans métadonnées de partage.
+- Le service worker garde les images d'umas indéfiniment (`CacheFirst`) : quand une synchro modifie des images existantes (`--force`, changement de cadrage), incrémenter `UMAS_CACHE` dans `src/sw.js`, sinon les appareils déjà passés sur l'app gardent les anciennes.
 - Le glisser-déposer annule le déplacement fait par SortableJS dans le DOM avant de mettre à jour les données (`TierRow.vue`), sinon Vue et le DOM divergent.
 
 ## Tester l'API sans compte Neon
