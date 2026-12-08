@@ -156,9 +156,9 @@ onBeforeUnmount(() => clearTimeout(statusTimer))
 </script>
 
 <template>
-  <main class="page">
+  <main class="page view">
     <template v-if="ready && !missing">
-      <TitleCard class="fade-in" :title="list.title">
+      <TitleCard class="header fade-in" :title="list.title">
         <template #badge><CountChip :count="list.trainers" :to="trainersPath(list)" /></template>
         <template #subtitle><AppIcon name="outfit" :size="14" />{{ groupsLabel(list) }} · {{ subtitle }}</template>
         <template #tools>
@@ -213,6 +213,14 @@ onBeforeUnmount(() => clearTimeout(statusTimer))
 </template>
 
 <style scoped>
+.view {
+  padding-top: var(--s10);
+}
+
+.header {
+  margin-bottom: var(--s6);
+}
+
 .status {
   flex: none;
   display: inline-flex;
@@ -265,5 +273,15 @@ onBeforeUnmount(() => clearTimeout(statusTimer))
 
 .half {
   flex: 1;
+}
+
+@media (max-width: 560px) {
+  .view {
+    padding-top: var(--s6);
+  }
+
+  .header {
+    margin-bottom: 0;
+  }
 }
 </style>

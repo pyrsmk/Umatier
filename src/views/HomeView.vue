@@ -79,15 +79,17 @@ function startCreating(title) {
 </script>
 
 <template>
-  <main class="page">
-    <div class="stack">
-      <div class="title">
-        <LogoMark class="mark" />
-        <h1>Every uma, ranked by everyone.</h1>
+  <main class="page home">
+    <div class="intro">
+      <div class="stack">
+        <div class="title">
+          <LogoMark class="mark" />
+          <h1>Every uma, ranked by everyone.</h1>
+        </div>
+        <p class="muted">Pick a list, place the umas, and see where the community lands.</p>
       </div>
-      <p class="muted">Pick a list, place the umas, and see where the community lands.</p>
+      <SearchField v-model="query" placeholder="Search or name a list…" />
     </div>
-    <SearchField v-model="query" placeholder="Search or name a list…" />
     <section v-if="typed && !exact && !loading" class="panel create fade-in">
       <h2>No list called “{{ typed }}” yet</h2>
       <p class="muted">List names are unique, and this one is free. Start it and everyone can rank it.</p>
@@ -118,6 +120,17 @@ function startCreating(title) {
 </template>
 
 <style scoped>
+.home {
+  gap: var(--s10);
+  padding-top: var(--s10);
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+
 .title {
   display: flex;
   align-items: center;
@@ -147,5 +160,12 @@ function startCreating(title) {
   display: flex;
   flex-direction: column;
   gap: var(--s3);
+}
+
+@media (max-width: 560px) {
+  .home {
+    gap: var(--s4);
+    padding-top: var(--s6);
+  }
 }
 </style>
