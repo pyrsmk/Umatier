@@ -168,13 +168,11 @@ onBeforeUnmount(() => clearTimeout(statusTimer))
             <AppButton @click="share"><AppIcon name="link" :size="16" />Share</AppButton>
           </template>
           <template v-else>
+            <AppButton v-if="!editing" variant="ghost" :to="listPath(list)"><AppIcon name="lists" :size="16" />Community ranking</AppButton>
+            <AppButton v-if="!editing" @click="share"><AppIcon name="link" :size="16" />Share</AppButton>
             <template v-if="view === 'mine'">
               <AppButton v-if="editing" @click="apply"><AppIcon name="check" :size="16" />Apply</AppButton>
               <AppButton v-else variant="ghost" @click="startEditing"><AppIcon name="edit" :size="16" />Edit</AppButton>
-            </template>
-            <template v-if="!editing">
-              <AppButton @click="share"><AppIcon name="link" :size="16" />Share</AppButton>
-              <AppButton variant="ghost" :to="listPath(list)"><AppIcon name="lists" :size="16" />Community ranking</AppButton>
             </template>
             <Transition name="fade">
               <span v-if="statusShown" class="status" :class="status.icon"><AppIcon :name="status.icon" :size="16" />{{ status.label }}</span>
