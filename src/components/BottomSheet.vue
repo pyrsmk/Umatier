@@ -17,6 +17,7 @@ const emit = defineEmits(['close'])
           <span v-if="!centered" class="handle" />
           <header>
             <h2>{{ title }}</h2>
+            <slot name="aside" />
             <button type="button" class="close" aria-label="Close" @click="emit('close')"><AppIcon name="close" :size="18" /></button>
           </header>
           <slot />
@@ -79,6 +80,7 @@ header {
 }
 
 h2 {
+  flex: 1;
   font-size: var(--text-page);
   line-height: 1;
 }

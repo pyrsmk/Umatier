@@ -5,6 +5,8 @@ import AppButton from '../components/AppButton.vue'
 import AppIcon from '../components/AppIcon.vue'
 import BottomSheet from '../components/BottomSheet.vue'
 import CountChip from '../components/CountChip.vue'
+import QuickRankBanner from '../components/QuickRankBanner.vue'
+import QuickRankSheet from '../components/QuickRankSheet.vue'
 import TierBoard from '../components/TierBoard.vue'
 import TitleCard from '../components/TitleCard.vue'
 import TrainerBadge from '../components/TrainerBadge.vue'
@@ -29,6 +31,7 @@ const draft = ref(emptyTiers())
 const editing = ref(false)
 const saving = ref(false)
 const pickerRank = ref('')
+const quickRanking = ref(false)
 const leaving = ref(false)
 const error = ref('')
 
@@ -178,6 +181,7 @@ onBeforeUnmount(() => clearTimeout(statusTimer))
         <template v-if="view !== 'community'" #side><TrainerBadge :profile="profile" /></template>
         <template #note>Created the {{ fullDate(list.createdAt) }}</template>
       </TitleCard>
+      <QuickRankBanner v-if="editing && candidates.length" class="fade-in" :count="candidates.length" @start="quickRanking = true" />
       <TierBoard
         :key="`${view}-${editing}`"
         class="fade-in"
@@ -193,6 +197,14 @@ onBeforeUnmount(() => clearTimeout(statusTimer))
         <AppButton :to="editPath(list)">{{ ranked ? 'Edit my ranking' : 'Add my ranking' }}</AppButton>
       </div>
       <UmaPicker :open="Boolean(pickerRank)" :rank="pickerRank" :candidates="candidates" @close="pickerRank = ''" @add="add" />
+      <QuickRankSheet
+        :open="quickRanking"
+        :list="list"
+        :tiers="draft"
+        :candidates="candidates"
+        @close="quickRanking = false"
+        @rank="(item, rank) => update(moveItem(draft, item, rank, null))"
+      />
       <BottomSheet :open="leaving" title="Leave this list?" centered @close="leaving = false">
         <p class="muted">Your ranking will be removed and stop counting in the community vote. A list nobody ranks anymore disappears.</p>
         <template #footer>

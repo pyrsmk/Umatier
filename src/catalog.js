@@ -26,12 +26,16 @@ export function nameOf(id) {
   return outfit ? characters.get(outfit.char).name : 'Unknown uma'
 }
 
+export const titleOf = (id) => outfits.get(id)?.title ?? ''
+
 export function labelOf(id) {
   const title = outfits.get(id)?.title
   return title ? `${nameOf(id)} · ${title}` : nameOf(id)
 }
 
 export const isOther = (id) => Boolean(characters.get(outfits.get(id)?.char)?.other)
+
+export const pickingOrder = (ids) => [...ids].sort((a, b) => isOther(a) - isOther(b) || labelOf(a).localeCompare(labelOf(b)))
 
 export function isVisible(id, list) {
   const outfit = outfits.get(id)
