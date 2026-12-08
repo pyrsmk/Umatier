@@ -42,7 +42,15 @@ defineProps({
 }
 
 @media (hover: hover) {
+  .button:not(:disabled):hover {
+    box-shadow: var(--lift);
+    transform: translateY(calc(var(--s1) * -0.5));
+  }
+
   .primary:not(:disabled):hover {
+    box-shadow:
+      0 0 0 3px #ffffff inset,
+      var(--lift);
     background: color-mix(in srgb, var(--blue) 14%, #ffffff);
   }
 
@@ -50,6 +58,10 @@ defineProps({
     border-color: color-mix(in srgb, var(--ink) 35%, var(--line));
     background: var(--card-2);
   }
+}
+
+.button:not(:disabled):active {
+  transform: scale(0.96);
 }
 
 .button:disabled {

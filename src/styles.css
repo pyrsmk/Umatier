@@ -42,6 +42,7 @@
   --radius: 20px;
   --radius-small: 12px;
   --shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+  --lift: 0 8px 20px rgba(0, 0, 0, 0.4);
 
   --font: 'Inter', system-ui, sans-serif;
   --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
@@ -141,7 +142,8 @@ button,
   transition:
     background-color 0.15s ease,
     border-color 0.15s ease,
-    transform 0.1s ease;
+    box-shadow 0.25s ease,
+    transform 0.2s ease;
 }
 
 button:not(:disabled):active,

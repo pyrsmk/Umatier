@@ -53,6 +53,16 @@ const placed = computed(() =>
   background: var(--card);
   color: var(--ink);
   text-decoration: none;
+  transition:
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+
+@media (hover: hover) {
+  .card:hover {
+    box-shadow: var(--lift);
+    transform: translateY(calc(var(--s1) * -0.5));
+  }
 }
 
 .text {
@@ -108,7 +118,7 @@ h3 {
   flex: none;
   position: relative;
   align-self: flex-end;
-  width: calc(var(--s16) * 2);
+  width: calc(var(--s16) * 2 + var(--s6));
   height: var(--s16);
 }
 
@@ -134,5 +144,11 @@ h3 {
 .previews :deep(img) {
   border-radius: 0;
   background: transparent;
+}
+
+@media (max-width: 560px) {
+  .previews {
+    width: calc(var(--s16) * 2);
+  }
 }
 </style>
