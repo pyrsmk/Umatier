@@ -136,6 +136,7 @@ function pick(id) {
   font-weight: 600;
   line-height: 1.2;
   text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .empty {
