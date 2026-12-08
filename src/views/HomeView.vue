@@ -88,7 +88,7 @@ function startCreating(title) {
         </div>
         <p class="muted">Pick a list, place the umas, and see where the community lands.</p>
       </div>
-      <SearchField v-model="query" placeholder="Search or name a list…" />
+      <SearchField v-model="query" placeholder="Search or name a list…" autofocus />
     </div>
     <section v-if="typed && !exact && !loading" class="panel create fade-in">
       <h2>No list called “{{ typed }}” yet</h2>

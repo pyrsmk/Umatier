@@ -1,13 +1,16 @@
 <script setup>
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
 
-defineProps({
+const props = defineProps({
   placeholder: { type: String, default: '' },
   type: { type: String, default: 'text' },
   disabled: Boolean,
+  autofocus: Boolean,
 })
 const model = defineModel({ type: String, default: '' })
 const input = ref(null)
+
+onMounted(() => props.autofocus && input.value.focus())
 
 defineExpose({
   focus: () => input.value?.focus(),

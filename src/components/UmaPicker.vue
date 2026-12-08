@@ -50,7 +50,7 @@ function pick(id) {
 
 <template>
   <BottomSheet :open="open" title="Unranked umas" centered @close="emit('close')">
-    <SearchField v-model="query" placeholder="Search an uma" />
+    <SearchField v-model="query" placeholder="Search an uma" autofocus />
     <div v-if="multi" class="selection">
       <span class="count"><AppIcon name="check" :size="14" />{{ selected.length }} selected</span>
       <button type="button" class="clear" @click="selected = []">Clear</button>
