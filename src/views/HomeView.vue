@@ -53,7 +53,14 @@ watch(
   { immediate: true },
 )
 
-const loadBlock = (sort, target) =>
+watch(
+  () => route.query.q ?? '',
+  (q) => {
+    if (q !== typed.value) query.value = q
+  },
+)
+
+const loadBlock =(sort, target) =>
   api
     .lists(sort)
     .then((data) => (target.value = data.lists))
