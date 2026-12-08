@@ -3,6 +3,7 @@
   "framework": "vite",
   "buildCommand": "vite build",
   "outputDirectory": "dist",
+  "regions": ["fra1"],
   "functions": {
     "api/**/*.js": {
       "includeFiles": "api/_lib/**"
