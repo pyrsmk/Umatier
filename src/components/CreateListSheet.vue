@@ -101,7 +101,7 @@ async function create() {
         <span class="muted">Trainers, staff and rivals</span>
       </span>
       <span class="faces">
-        <UmaPortrait v-for="id in otherSamples" :id="id" :key="id" size="var(--face)" :tooltip="false" />
+        <UmaPortrait v-for="id in otherSamples" :id="id" :key="id" size="var(--face)" />
       </span>
     </label>
     <p v-if="error" class="error">{{ error }}</p>

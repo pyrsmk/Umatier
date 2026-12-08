@@ -1,31 +1,21 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { faceOf, imageOf, labelOf } from '../catalog.js'
 
 const props = defineProps({
   id: { type: String, required: true },
   size: { type: String, default: 'var(--tile)' },
   score: { type: Number, default: null },
-  tooltip: { type: Boolean, default: true },
   face: Boolean,
   selected: Boolean,
 })
 
-const peeking = ref(false)
 const label = computed(() => labelOf(props.id))
 const src = computed(() => (props.face ? faceOf(props.id) : imageOf(props.id)))
-let timer = null
-
-function peek() {
-  if (!props.tooltip) return
-  peeking.value = true
-  clearTimeout(timer)
-  timer = setTimeout(() => (peeking.value = false), 1500)
-}
 </script>
 
 <template>
-  <span class="portrait" :class="{ tooltip, peeking, face, selected }" :data-label="label" :style="{ '--size': size }" @click="peek">
+  <span class="portrait" :class="{ face, selected }" :style="{ '--size': size }">
     <img :src="src" :alt="label" loading="lazy" draggable="false" />
     <span v-if="score !== null" class="score">{{ score.toFixed(1) }}</span>
     <slot />
@@ -77,35 +67,5 @@ img {
   font-size: var(--text-small);
   font-weight: 800;
   line-height: 1.5;
-}
-
-.tooltip::after {
-  content: attr(data-label);
-  position: absolute;
-  bottom: calc(100% + var(--s2));
-  left: 50%;
-  z-index: 3;
-  padding: var(--s1) var(--s2);
-  border-radius: var(--s2);
-  background: var(--ink);
-  color: var(--bg);
-  font-size: var(--text-small);
-  font-weight: 800;
-  white-space: nowrap;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-  opacity: 0;
-  pointer-events: none;
-  transform: translateX(-50%);
-  transition: opacity 0.15s;
-}
-
-.tooltip.peeking::after {
-  opacity: 1;
-}
-
-@media (hover: hover) {
-  .tooltip:hover::after {
-    opacity: 1;
-  }
 }
 </style>

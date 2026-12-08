@@ -7,7 +7,7 @@ defineProps({ profile: { type: Object, required: true } })
 
 <template>
   <RouterLink :to="profilePath(profile)" class="trainer">
-    <UmaPortrait :id="profile.avatar" size="var(--avatar)" :tooltip="false" face />
+    <UmaPortrait :id="profile.avatar" size="var(--avatar)" face />
     <span class="name">{{ profile.name }}</span>
   </RouterLink>
 </template>

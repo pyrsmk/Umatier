@@ -31,7 +31,6 @@ const positionOf = computed(() => Object.fromEntries(spreadOf(shown.value).map((
         :key="id"
         :class="positionOf[id]"
         size="var(--preview)"
-        :tooltip="false"
         :style="{ '--tint': `var(--tier-${RANKS[index]})` }"
       />
     </span>

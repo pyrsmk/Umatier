@@ -25,7 +25,7 @@ async function google() {
 <template>
   <main class="signin">
     <div class="mosaic" aria-hidden="true">
-      <UmaPortrait v-for="(id, index) in faces" :id="id" :key="id" size="100%" :tooltip="false" :style="{ '--tint': `var(--tier-${RANKS[index % RANKS.length]})` }" />
+      <UmaPortrait v-for="(id, index) in faces" :id="id" :key="id" size="100%" :style="{ '--tint': `var(--tier-${RANKS[index % RANKS.length]})` }" />
     </div>
     <div class="brand">
       <AppLogo big />

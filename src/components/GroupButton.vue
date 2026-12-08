@@ -14,7 +14,7 @@ const emit = defineEmits(['toggle'])
   <button type="button" class="group" :aria-pressed="pressed" :disabled="disabled" @click="emit('toggle')">
     <span class="label">{{ group.label }}</span>
     <span class="samples" :class="{ spread: group.id !== 'uniform' }">
-      <UmaPortrait v-for="id in group.samples" :id="id" :key="id" size="var(--s16)" :tooltip="false" />
+      <UmaPortrait v-for="id in group.samples" :id="id" :key="id" size="var(--s16)" />
     </span>
     <span v-if="pressed" class="check"><AppIcon name="check" :size="12" /></span>
   </button>

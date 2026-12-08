@@ -56,7 +56,7 @@ async function leave() {
   <main class="page">
     <template v-if="profile">
       <section class="panel header fade-in">
-        <UmaPortrait :id="profile.avatar" size="var(--s24)" :tooltip="false" face class="avatar" />
+        <UmaPortrait :id="profile.avatar" size="var(--s24)" face class="avatar" />
         <div class="who">
           <h1>{{ profile.name }}</h1>
           <span class="muted">Trainer since {{ monthYear(profile.createdAt) }}</span>

@@ -35,7 +35,7 @@ api
       <SearchField v-model="query" class="fade-in" placeholder="Find a trainer" />
       <div class="panel people fade-in">
         <RouterLink v-for="trainer in shown" :key="trainer.id" :to="rankingPath(data.list, trainer)" class="person">
-          <UmaPortrait :id="trainer.avatar" size="var(--s11)" :tooltip="false" face />
+          <UmaPortrait :id="trainer.avatar" size="var(--s11)" face />
           <span class="who">
             <strong>{{ trainer.name }}</strong>
             <span class="muted">Updated {{ ago(trainer.updatedAt) }}</span>

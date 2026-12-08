@@ -87,7 +87,7 @@ async function save() {
       <SearchField v-model="query" placeholder="Search an uma" />
       <div class="grid" role="radiogroup" aria-label="Avatar">
         <button v-for="id in choices" :key="id" type="button" role="radio" :aria-checked="avatar === id" :aria-label="nameOf(id)" @click="avatar = id">
-          <UmaPortrait :id="id" size="var(--s14)" :tooltip="false" face :selected="avatar === id" />
+          <UmaPortrait :id="id" size="var(--s14)" face :selected="avatar === id" />
         </button>
       </div>
     </section>
