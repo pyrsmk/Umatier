@@ -1,21 +1,21 @@
 import { param } from './_lib/http.js'
-import { isUuid, listSummary, profileOf, rankingOf } from './_lib/rankings.js'
+import { listByRef, profileByRef, rankingOf } from './_lib/rankings.js'
 
 const escape = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const plural = (count, word) => `${count.toLocaleString('en-US')} ${word}${count === 1 ? '' : 's'}`
 
-async function describe(listId, userId) {
-  if (!isUuid(listId)) return null
-  const list = await listSummary(listId)
+async function describe(listRef, userRef) {
+  const list = await listByRef(listRef)
   if (!list) return null
-  if (!userId) {
+  if (!userRef) {
     return {
       title: `${list.title} · Umatier`,
       description: `${plural(list.trainers, 'trainer')} ranked this list. See the community tier list on Umatier.`,
     }
   }
-  const [profile, ranking] = await Promise.all([profileOf(userId), rankingOf(listId, userId)])
-  if (!profile || !ranking) return null
+  const profile = await profileByRef(userRef)
+  const ranking = profile ? await rankingOf(list.id, profile.id) : null
+  if (!ranking) return null
   const placed = Object.values(ranking.tiers).flat().length
   return {
     title: `${profile.name}’s ranking · ${list.title}`,

@@ -1,4 +1,5 @@
 import { query, one } from './db.js'
+import { titleKey } from './text.js'
 
 export const RANKS = ['SS', 'S', 'A', 'B', 'C', 'D', 'E']
 const MAX_ITEMS = 2000
@@ -28,13 +29,13 @@ const SCORES = `
     from rankings r
    cross join lateral jsonb_each(r.tiers) as t(rank, items)
    cross join lateral jsonb_array_elements_text(t.items) as e(item)
-    join (values ('SS', 7), ('S', 6), ('A', 5), ('B', 4), ('C', 3), ('D', 2), ('E', 1)) as v(rank, value) on v.rank = t.rank
+    join (values ('SS', 10), ('S', 8.5), ('A', 7), ('B', 5.5), ('C', 4), ('D', 2.5), ('E', 1)) as v(rank, value) on v.rank = t.rank
    where r.list_id = $1
    group by e.item
    order by score desc, e.item`
 
 const SUMMARY = `
-  select l.id, l.title, l.groups, l.others, l.created_at as "createdAt",
+  select l.id, l.title, l.groups, l.others, l.jp, l.created_at as "createdAt",
          (select count(*)::int from rankings r where r.list_id = l.id) as trainers,
          coalesce((select json_agg(s.id order by s.score desc, s.id) from (${SCORES.replace('$1', 'l.id')} limit 8) s), '[]') as top
     from lists l`
@@ -45,21 +46,25 @@ export const communityScores = (listId) => query(SCORES, [listId])
 
 export const listSummary = (id) => one(`${SUMMARY} where l.id = $1`, [id])
 
-export function listSummaries({ key, sort }) {
+export const listByRef = (ref) => (isUuid(ref) ? listSummary(ref) : one(`${SUMMARY} where l.title_key = $1`, [titleKey(ref)]))
+
+export function listSummaries({ key, sort, limit = 30 }) {
   const order = sort === 'new' ? 'l.created_at desc' : 'trainers desc, l.created_at desc'
   return key
-    ? query(`${SUMMARY} where l.title_key like '%' || $1 || '%' order by ${order} limit 30`, [key])
-    : query(`${SUMMARY} order by ${order} limit 30`)
+    ? query(`${SUMMARY} where l.title_key like '%' || $1 || '%' order by ${order} limit $2`, [key, limit])
+    : query(`${SUMMARY} order by ${order} limit $1`, [limit])
 }
 
 export const profileOf = (userId) => one(`${PROFILE} where user_id = $1`, [userId])
 
 export const profileByName = (name) => one(`${PROFILE} where lower(name) = lower($1)`, [name])
 
+export const profileByRef = (ref) => (isUuid(ref) ? profileOf(ref) : profileByName(ref ?? ''))
+
 export function profileRankings(userId) {
   return query(
     `select r.tiers, r.updated_at as "updatedAt",
-            json_build_object('id', l.id, 'title', l.title, 'groups', l.groups, 'others', l.others,
+            json_build_object('id', l.id, 'title', l.title, 'groups', l.groups, 'others', l.others, 'jp', l.jp,
                               'trainers', (select count(*)::int from rankings x where x.list_id = l.id)) as list
        from rankings r
        join lists l on l.id = r.list_id

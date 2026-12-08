@@ -13,8 +13,11 @@ create table if not exists lists (
   title_key  text not null unique,
   groups     text[] not null,
   others     boolean not null default false,
+  jp         boolean not null default false,
   created_at timestamptz not null default now()
 );
+
+alter table lists add column if not exists jp boolean not null default false;
 
 create table if not exists rankings (
   list_id    uuid not null references lists(id) on delete cascade,

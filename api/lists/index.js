@@ -10,7 +10,7 @@ export default handler(
   {
     async GET(req, res) {
       const key = titleKey(param(req, 'q'))
-      const lists = await listSummaries({ key, sort: param(req, 'sort') })
+      const lists = await listSummaries({ key, sort: param(req, 'sort'), limit: 8 })
       const exact = key ? await one('select id, title from lists where title_key = $1', [key]) : null
       send(res, 200, { lists, exact })
     },
@@ -26,8 +26,8 @@ export default handler(
 
       const id = await transaction(async (sql) => {
         const [list] = await sql(
-          'insert into lists (title, title_key, groups, others) values ($1, $2, $3, $4) on conflict (title_key) do nothing returning id',
-          [title, key, groups, Boolean(input.others)],
+          'insert into lists (title, title_key, groups, others, jp) values ($1, $2, $3, $4, $5) on conflict (title_key) do nothing returning id',
+          [title, key, groups, Boolean(input.others), Boolean(input.jp)],
         )
         if (!list) return null
         await sql('insert into rankings (list_id, user_id) values ($1, $2)', [list.id, req.userId])
