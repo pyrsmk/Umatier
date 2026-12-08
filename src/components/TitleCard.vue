@@ -14,15 +14,17 @@ defineProps({ title: { type: String, required: true } })
       <div v-if="$slots.tools" class="tools"><slot name="tools" /></div>
     </div>
     <div v-if="$slots.side" class="side"><slot name="side" /></div>
+    <p v-if="$slots.note" class="note"><slot name="note" /></p>
   </section>
 </template>
 
 <style scoped>
 .card {
   position: relative;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--s4);
+  gap: var(--s2) var(--s4);
   overflow: hidden;
   padding: var(--s4) var(--s5) var(--s4) var(--s6);
   border-radius: var(--radius-small);
@@ -46,8 +48,7 @@ defineProps({ title: { type: String, required: true } })
 }
 
 .main {
-  flex: 1;
-  min-width: 0;
+  grid-area: 1 / 1 / 3 / 2;
   display: flex;
   flex-direction: column;
   gap: var(--s3);
@@ -77,13 +78,21 @@ defineProps({ title: { type: String, required: true } })
 }
 
 .side {
-  flex: none;
+  grid-area: 1 / 2;
+}
+
+.note {
+  grid-area: 2 / 2;
+  align-self: end;
+  justify-self: end;
+  color: var(--muted);
+  font-size: var(--text-small);
+  font-style: italic;
+  white-space: nowrap;
 }
 
 @media (max-width: 560px) {
   .card {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
     align-items: start;
     gap: var(--s3);
   }
@@ -102,6 +111,10 @@ defineProps({ title: { type: String, required: true } })
 
   .tools {
     grid-area: 2 / 1 / 3 / 3;
+  }
+
+  .note {
+    grid-area: 3 / 1 / 4 / 3;
   }
 }
 </style>

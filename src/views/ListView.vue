@@ -11,7 +11,7 @@ import TrainerBadge from '../components/TrainerBadge.vue'
 import UmaPicker from '../components/UmaPicker.vue'
 import { api } from '../api.js'
 import { candidatesFor, groupsLabel } from '../catalog.js'
-import { ago } from '../format.js'
+import { ago, fullDate } from '../format.js'
 import { editPath, isSelf, listPath, rankingPath, trainersPath } from '../links.js'
 import { me } from '../me.js'
 import { pending, pendingFor, queueRanking } from '../outbox.js'
@@ -182,6 +182,7 @@ onBeforeUnmount(() => clearTimeout(statusTimer))
           </template>
         </template>
         <template v-if="view !== 'community'" #side><TrainerBadge :profile="profile" /></template>
+        <template #note>Created the {{ fullDate(list.createdAt) }}</template>
       </TitleCard>
       <TierBoard
         :key="`${view}-${editing}`"

@@ -16,4 +16,13 @@ export function ago(date) {
 
 export const count = (value) => value.toLocaleString('en-US')
 
+const ordinal = new Intl.PluralRules('en-US', { type: 'ordinal' })
+const SUFFIXES = { one: 'st', two: 'nd', few: 'rd', other: 'th' }
+
+export function fullDate(date) {
+  const day = new Date(date)
+  const month = day.toLocaleDateString('en-US', { month: 'long' })
+  return `${month} ${day.getDate()}${SUFFIXES[ordinal.select(day.getDate())]}, ${day.getFullYear()}`
+}
+
 export const monthYear = (date) => new Date(date).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
