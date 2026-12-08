@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import { useRoute } from 'vue-router'
 import AppLogo from '../components/AppLogo.vue'
 import UmaPortrait from '../components/UmaPortrait.vue'
-import { client, signInWithGoogle } from '../auth.js'
+import { signInWithGoogle, url } from '../auth.js'
 import { idsIn } from '../catalog.js'
 import { RANKS } from '../tiers.js'
 
@@ -13,7 +13,7 @@ const faces = idsIn('uniform').slice(0, 12)
 
 async function google() {
   error.value = ''
-  if (!client) return (error.value = 'Sign-in is not configured on this server.')
+  if (!url) return (error.value = 'Sign-in is not configured on this server.')
   try {
     await signInWithGoogle(route.query.next ?? '/')
   } catch (err) {

@@ -19,7 +19,6 @@
     "@fontsource/inter": "^5.3.1",
     "@fontsource/m-plus-rounded-1c": "^5.3.1",
     "@fontsource/roboto": "^5.3.1",
-    "@neondatabase/neon-js": "^0.7.0-beta",
     "jose": "^6.3.0",
     "pg": "^8.23.1",
     "sortablejs": "^1.15.7",

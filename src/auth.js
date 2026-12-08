@@ -1,12 +1,9 @@
 import { computed, ref } from 'vue'
-import { createAuthClient } from '@neondatabase/neon-js/auth'
 
-const url = import.meta.env.VITE_NEON_AUTH_URL
+export const url = import.meta.env.VITE_NEON_AUTH_URL
 const KEY = 'umatier:session'
 const VERIFIER = 'neon_auth_session_verifier'
 const MARGIN = 30_000
-
-export const client = url ? createAuthClient(url) : null
 
 export const returningFromSignIn = new URL(window.location.href).searchParams.has(VERIFIER)
 
@@ -41,16 +38,30 @@ function cleanUrl() {
   window.history.replaceState({}, '', here.pathname + here.search + here.hash)
 }
 
+const json = (payload) => ({ method: 'POST', body: JSON.stringify(payload) })
+
+async function call(path, options = {}) {
+  const res = await fetch(`${url}${path}`, {
+    ...options,
+    credentials: 'include',
+    headers: options.body ? { 'Content-Type': 'application/json' } : undefined,
+  })
+  const data = await res.json().catch(() => null)
+  if (!res.ok) throw new Error(data?.message ?? 'Sign-in failed, try again.')
+  return { data, res }
+}
+
 async function load() {
-  const { data } = await client.getSession()
-  const token = data?.session?.token ?? null
-  remember(token ? { token, user: data.user, expiresAt: expiryOf(token) } : null)
+  const verifier = new URL(window.location.href).searchParams.get(VERIFIER)
+  const { data, res } = await call(`/get-session${verifier ? `?${new URLSearchParams({ [VERIFIER]: verifier })}` : ''}`)
+  const token = res.headers.get('set-auth-jwt')
+  remember(data?.user && token ? { token, user: data.user, expiresAt: expiryOf(token) } : null)
   cleanUrl()
   return cached
 }
 
 export function refreshSession() {
-  if (!client) return Promise.resolve(null)
+  if (!url) return Promise.resolve(null)
   inFlight ??= load()
     .catch(() => remember(null))
     .finally(() => (inFlight = null))
@@ -64,11 +75,11 @@ export async function accessToken() {
 }
 
 export async function signInWithGoogle(next = '/') {
-  const { error } = await client.signIn.social({ provider: 'google', callbackURL: `${window.location.origin}${next}` })
-  if (error) throw new Error(error.message ?? 'Google sign-in failed.')
+  const { data } = await call('/sign-in/social', json({ provider: 'google', callbackURL: `${window.location.origin}${next}` }))
+  window.location.href = data.url
 }
 
 export async function signOut() {
-  await client?.signOut()
+  if (url) await call('/sign-out', json({})).catch(() => null)
   remember(null)
 }
