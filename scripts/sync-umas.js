@@ -8,6 +8,10 @@ const GAMETORA_DATA = 'https://gametora.com/data'
 const GAMETORA_MEDIA = 'https://media.gametora.com/umamusume/characters'
 
 const IMAGE_DIR = new URL('../public/umas/', import.meta.url)
+const FACE_DIR = new URL('faces/', IMAGE_DIR)
+const IMAGE_SIZE = 256
+const FACE_SIZE = 128
+const CROP_MIN_PIXELS = 3
 const DATA_FILE = new URL('../src/data/umas.json', import.meta.url)
 const FORCE = process.argv.includes('--force')
 
@@ -68,18 +72,61 @@ async function exists(url) {
   }
 }
 
-async function saveImage(source, id) {
+async function saveImage(source, id, face) {
   const target = new URL(`${id}.webp`, IMAGE_DIR)
-  if (!FORCE && (await exists(target))) return true
+  const faceTarget = new URL(`${id}.webp`, FACE_DIR)
+  if (!FORCE && (await exists(target)) && (!face || (await exists(faceTarget)))) return true
   const response = await fetch(source.url, { headers: { 'User-Agent': 'Mozilla/5.0' } })
   if (!response.ok) return false
-  const image = sharp(Buffer.from(await response.arrayBuffer()))
+  const buffer = Buffer.from(await response.arrayBuffer())
+  await sharp(buffer)
+    .resize(IMAGE_SIZE, IMAGE_SIZE, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .webp({ quality: 82 })
+    .toFile(target.pathname)
+  if (!face) return true
+  const image = sharp(buffer)
   const { width, height } = await image.metadata()
   const box = source.official
     ? { left: 0, top: 0, width, height: Math.min(width, height) }
     : { left: Math.round(width * 0.2), top: 0, width: Math.round(width * 0.6), height: Math.round(height * 0.6) }
-  await image.extract(box).resize(128, 128, { fit: 'cover', position: 'top' }).webp({ quality: 82 }).toFile(target.pathname)
+  await image.extract(box).resize(FACE_SIZE, FACE_SIZE, { fit: 'cover', position: 'top' }).webp({ quality: 82 }).toFile(faceTarget.pathname)
   return true
+}
+
+async function cropOf(id) {
+  const { data, info } = await sharp(new URL(`${id}.webp`, IMAGE_DIR).pathname).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+  const touches = (x) => {
+    let opaque = 0
+    for (let y = 0; y < info.height; y++) if (data[(y * info.width + x) * 4 + 3] > 128) opaque++
+    return opaque >= CROP_MIN_PIXELS
+  }
+  const left = touches(0)
+  const right = touches(info.width - 1)
+  return left && right ? 'both' : left ? 'left' : right ? 'right' : 'none'
+}
+
+function preferGlobal(members) {
+  const global = members.filter((o) => o.global)
+  return global.length >= 3 ? global : members
+}
+
+function spreadSamples(members) {
+  const pool = preferGlobal(members)
+  const croppedOn = (crop) => pool.filter((o) => o.crop === crop)
+  const whole = croppedOn('none')
+  if (whole.length >= 3) return whole.slice(0, 3)
+  const taken = new Set()
+  const take = (...candidates) => {
+    const found = candidates.flat().find((o) => !taken.has(o.id))
+    if (found) taken.add(found.id)
+    return found
+  }
+  let left = take(croppedOn('left'))
+  let right = take(croppedOn('right'))
+  const middle = take(whole) ?? take(pool)
+  left ??= take(whole, pool)
+  right ??= take(whole, pool)
+  return [left, middle, right].filter(Boolean)
 }
 
 async function inBatches(items, size, work) {
@@ -134,7 +181,7 @@ for (const entry of official) {
 
   const add = (outfit, sources) => {
     outfits.push(outfit)
-    images.push({ id: outfit.id, sources })
+    images.push({ id: outfit.id, sources, face: outfit.groups.includes('uniform') || entry.other })
   }
 
   if (entry.other) {
@@ -167,11 +214,11 @@ for (const entry of official) {
   }
 }
 
-await mkdir(IMAGE_DIR, { recursive: true })
-const saved = await inBatches(images, 6, async ({ id, sources }) => {
+await mkdir(FACE_DIR, { recursive: true })
+const saved = await inBatches(images, 6, async ({ id, sources, face }) => {
   for (const source of sources.filter(Boolean)) {
     const resolved = source.detail ? { url: await jpDetailImage(source.detail, source.label), official: true } : source
-    if (resolved.url && (await saveImage(resolved, id))) return id
+    if (resolved.url && (await saveImage(resolved, id, face))) return id
   }
   missing.push(id)
   return null
@@ -179,22 +226,27 @@ const saved = await inBatches(images, 6, async ({ id, sources }) => {
 
 const kept = outfits.filter((outfit) => saved.includes(outfit.id))
 const keptIds = new Set(kept.map((o) => o.id))
-for (const file of await readdir(IMAGE_DIR)) {
-  if (!keptIds.has(file.replace(/\.webp$/, ''))) await rm(new URL(file, IMAGE_DIR))
+await inBatches(kept, 12, async (outfit) => (outfit.crop = await cropOf(outfit.id)))
+for (const dir of [IMAGE_DIR, FACE_DIR]) {
+  for (const file of await readdir(dir, { withFileTypes: true })) {
+    if (file.isFile() && !keptIds.has(file.name.replace(/\.webp$/, ''))) await rm(new URL(file.name, dir))
+  }
 }
 
 const groups = [...BASE_GROUPS, ...themes.map((theme) => ({ id: theme, label: labelOf(theme) }))].map((group) => {
   const members = kept.filter((o) => o.groups.includes(group.id))
-  const samples = members.filter((o) => o.global).slice(0, 3)
-  return { ...group, samples: (samples.length === 3 ? samples : members.slice(0, 3)).map((o) => o.id) }
+  const samples = group.id === 'uniform' ? preferGlobal(members).slice(0, 3) : spreadSamples(members)
+  return { ...group, samples: samples.map((o) => o.id) }
 })
+const others = preferGlobal(kept.filter((o) => o.id.endsWith('-other') && o.crop === 'none')).slice(0, 3).map((o) => o.id)
 
 await mkdir(new URL('.', DATA_FILE), { recursive: true })
-await writeFile(DATA_FILE, `${JSON.stringify({ groups, characters, outfits: kept })}\n`)
+await writeFile(DATA_FILE, `${JSON.stringify({ groups, others, characters, outfits: kept })}\n`)
 
 const count = (list, test) => list.filter(test).length
 console.log(`Characters: ${characters.length} (${count(characters, (c) => !c.other)} umas, ${count(characters, (c) => c.other)} others, ${count(characters, (c) => c.global)} on Global)`)
 console.log(`Outfits: ${kept.length} (${count(kept, (o) => o.global)} on Global)`)
+console.log(`Crops: ${['none', 'left', 'right', 'both'].map((crop) => `${crop} ${count(kept, (o) => o.crop === crop)}`).join(', ')}`)
 console.log(`Groups: ${groups.map((g) => `${g.label} ${count(kept, (o) => o.groups.includes(g.id))}`).join(', ')}`)
 if (unmatched.length) console.log(`Not on GameTora, official visuals only: ${unmatched.join(', ')}`)
 if (missing.length) console.log(`No visual found, left out: ${missing.join(', ')}`)
