@@ -43,11 +43,7 @@ const shownTiers = computed(() => {
   return editing.value ? draft.value : { ...emptyTiers(), ...personalTiers.value }
 })
 const scoreOf = computed(() => (view.value === 'community' ? Object.fromEntries(scores.value.map(({ id, score }) => [id, score])) : null))
-const subtitle = computed(() => {
-  if (view.value === 'community') return 'community ranking'
-  if (view.value === 'mine') return 'my ranking'
-  return `ranked ${ago(trainer.value?.updatedAt)}`
-})
+const subtitle = computed(() => (view.value === 'trainer' ? `${groupsLabel(list.value)} · ranked ${ago(trainer.value?.updatedAt)}` : groupsLabel(list.value)))
 const candidates = computed(() => {
   if (!list.value) return []
   const taken = new Set(placed(draft.value))
@@ -160,7 +156,7 @@ onBeforeUnmount(() => clearTimeout(statusTimer))
     <template v-if="ready && !missing">
       <TitleCard class="header fade-in" :title="list.title">
         <template #badge><CountChip :count="list.trainers" :to="trainersPath(list)" /></template>
-        <template #subtitle><AppIcon name="outfit" :size="14" />{{ groupsLabel(list) }} · {{ subtitle }}</template>
+        <template #subtitle><AppIcon name="outfit" :size="14" />{{ subtitle }}</template>
         <template #tools>
           <template v-if="view === 'community'">
             <AppButton v-if="ranked" variant="ghost" :to="rankingPath(list, me.profile)"><AppIcon name="eye" :size="16" />Show my ranking</AppButton>
