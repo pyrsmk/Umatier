@@ -4,12 +4,12 @@ import { useRoute } from 'vue-router'
 import AppLogo from '../components/AppLogo.vue'
 import UmaPortrait from '../components/UmaPortrait.vue'
 import { client, signInWithGoogle } from '../auth.js'
-import { avatars } from '../catalog.js'
+import { idsIn } from '../catalog.js'
 import { RANKS } from '../tiers.js'
 
 const route = useRoute()
 const error = ref('')
-const faces = avatars().slice(0, 12)
+const faces = idsIn('uniform').slice(0, 12)
 
 async function google() {
   error.value = ''

@@ -17,7 +17,7 @@ Commandes : voir [DEVELOPMENT.md](DEVELOPMENT.md). La synchro du catalogue passe
 ## Données
 
 - `src/data/umas.json`, `public/umas/*.webp` et `public/umas/faces/*.webp` sont générés par `scripts/sync-umas.js` : ne pas les modifier à la main.
-- Une uma s'affiche en entier, dans un carré à fond transparent (`imageOf`) ; seuls les avatars des trainers utilisent le visage recadré (`faceOf`, prop `face` de `UmaPortrait`), généré pour les tenues Uniform et les autres personnages.
+- Une uma s'affiche en entier, dans un carré à fond transparent (`imageOf`) ; seuls les avatars des trainers utilisent le visage recadré (`faceOf`, prop `face` de `UmaPortrait`), généré pour les tenues Uniform, Racing, Alt et les autres personnages. On choisit son avatar parmi les Racing, les Alt et les autres personnages ; les visages Uniform restent générés pour les profils qui en ont un.
 - Chaque tenue porte son recadrage (`crop`), calculé par la synchro ; les échantillons des groupes (`samples`) et des autres personnages (`others`) en dépendent et sont choisis à la synchro, pas dans l'app. La même règle de placement gauche/centre/droite (`shared/spread.js`) dispose dans l'app les aperçus des cartes de liste.
 - Identifiants de tenue : `<perso>-uniform`, `<perso>-racing`, `<perso>-casual`, `<perso>-other` pour les personnages secondaires, et l'identifiant de carte GameTora pour les tenues Alt. Un perso absent de GameTora prend son slug du site officiel comme identifiant.
 - Le filtre Global/JP est appliqué côté client (`isVisible`) : les classements stockent toutes les tenues, y compris celles masquées.

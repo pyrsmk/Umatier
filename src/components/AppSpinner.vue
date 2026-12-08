@@ -1,9 +1,12 @@
 <script setup>
-defineProps({ size: { type: String, default: 'var(--s10)' } })
+defineProps({
+  size: { type: String, default: 'var(--s10)' },
+  inline: Boolean,
+})
 </script>
 
 <template>
-  <span class="spinner" role="status" aria-label="Loading" :style="{ '--size': size }" />
+  <span class="spinner" :class="{ inline }" role="status" aria-label="Loading" :style="{ '--size': size }" />
 </template>
 
 <style scoped>
@@ -16,6 +19,10 @@ defineProps({ size: { type: String, default: 'var(--s10)' } })
   background: conic-gradient(var(--tier-SS), var(--tier-S), var(--tier-A), var(--tier-B), var(--tier-C), var(--tier-D), var(--tier-E), var(--tier-SS));
   mask: radial-gradient(farthest-side, transparent calc(100% - var(--s1)), #000 calc(100% - var(--s1)));
   animation: spin 0.9s linear infinite;
+}
+
+.inline {
+  margin: 0;
 }
 
 @keyframes spin {

@@ -1,15 +1,24 @@
 <script setup>
+import { ref } from 'vue'
+
 defineProps({
   placeholder: { type: String, default: '' },
   type: { type: String, default: 'text' },
+  disabled: Boolean,
 })
 const model = defineModel({ type: String, default: '' })
+const input = ref(null)
+
+defineExpose({
+  focus: () => input.value?.focus(),
+  focused: () => document.activeElement === input.value,
+})
 </script>
 
 <template>
   <label class="field">
     <slot name="before" />
-    <input v-model="model" :type="type" :placeholder="placeholder" :aria-label="placeholder" />
+    <input ref="input" v-model="model" :type="type" :placeholder="placeholder" :aria-label="placeholder" :disabled="disabled" />
     <slot name="after" />
   </label>
 </template>
@@ -42,6 +51,10 @@ input {
   color: var(--ink);
   font-size: var(--text-card);
   font-weight: 600;
+}
+
+input:disabled {
+  color: var(--muted);
 }
 
 input::-webkit-search-cancel-button {

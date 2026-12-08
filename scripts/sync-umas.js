@@ -12,6 +12,7 @@ const IMAGE_DIR = new URL('../public/umas/', import.meta.url)
 const FACE_DIR = new URL('faces/', IMAGE_DIR)
 const IMAGE_SIZE = 256
 const FACE_SIZE = 128
+const FACE_GROUPS = ['uniform', 'racing', 'alt']
 const CROP_MIN_PIXELS = 3
 const DATA_FILE = new URL('../src/data/umas.json', import.meta.url)
 const FORCE = process.argv.includes('--force')
@@ -163,7 +164,7 @@ for (const entry of official) {
 
   const add = (outfit, sources) => {
     outfits.push(outfit)
-    images.push({ id: outfit.id, sources, face: outfit.groups.includes('uniform') || entry.other })
+    images.push({ id: outfit.id, sources, face: entry.other || FACE_GROUPS.some((group) => outfit.groups.includes(group)) })
   }
 
   if (entry.other) {

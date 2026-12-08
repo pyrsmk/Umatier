@@ -47,4 +47,7 @@ export function candidatesFor(list) {
     .map((outfit) => outfit.id)
 }
 
-export const avatars = () => data.outfits.filter((outfit) => outfit.groups.includes('uniform')).map((outfit) => outfit.id)
+export const idsIn = (group) => outfitsOf(group).map((outfit) => outfit.id)
+
+export const avatars = () =>
+  data.outfits.filter((outfit) => outfit.groups.includes('racing') || outfit.groups.includes('alt') || outfit.id.endsWith('-other')).map((outfit) => outfit.id)
