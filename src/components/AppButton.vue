@@ -29,39 +29,32 @@ defineProps({
 }
 
 .primary {
-  border: 3px solid var(--blue);
+  --edge: var(--blue);
+  border: 3px solid var(--edge);
   background: #ffffff;
   box-shadow: 0 0 0 3px #ffffff inset;
   color: var(--blue);
 }
 
 .ghost {
-  border: 2px solid var(--line);
+  --edge: var(--line);
+  border: 2px solid var(--edge);
   background: transparent;
   color: var(--ink);
 }
 
 @media (hover: hover) {
-  .button:not(:disabled):hover {
+  .button:not(:disabled, :active):hover {
+    border-color: color-mix(in srgb, var(--ink) 35%, var(--edge));
     box-shadow: var(--lift);
     transform: translateY(calc(var(--s1) * -0.5));
   }
 
-  .primary:not(:disabled):hover {
+  .primary:not(:disabled, :active):hover {
     box-shadow:
       0 0 0 3px #ffffff inset,
       var(--lift);
-    background: color-mix(in srgb, var(--blue) 14%, #ffffff);
   }
-
-  .ghost:not(:disabled):hover {
-    border-color: color-mix(in srgb, var(--ink) 35%, var(--line));
-    background: var(--card-2);
-  }
-}
-
-.button:not(:disabled):active {
-  transform: scale(0.96);
 }
 
 .button:disabled {

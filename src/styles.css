@@ -146,8 +146,7 @@ button,
     transform 0.2s ease;
 }
 
-button:not(:disabled):active,
-a.button:active {
+button:not(:disabled, .button):active {
   transform: scale(0.96);
 }
 
@@ -210,8 +209,7 @@ a.button:active {
     animation: none;
   }
 
-  button:not(:disabled):active,
-  a.button:active {
+  button:not(:disabled, .button):active {
     transform: none;
   }
 }
