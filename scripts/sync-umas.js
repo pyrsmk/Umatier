@@ -1,5 +1,6 @@
 import { mkdir, readdir, rm, writeFile, access } from 'node:fs/promises'
 import sharp from 'sharp'
+import { spread } from '../shared/spread.js'
 
 const JP_LIST = 'https://umamusume.jp/character/'
 const JP_DETAIL = 'https://umamusume.jp/character/'
@@ -110,25 +111,6 @@ function preferGlobal(members) {
   return global.length >= 3 ? global : members
 }
 
-function spreadSamples(members) {
-  const pool = preferGlobal(members)
-  const croppedOn = (crop) => pool.filter((o) => o.crop === crop)
-  const whole = croppedOn('none')
-  if (whole.length >= 3) return whole.slice(0, 3)
-  const taken = new Set()
-  const take = (...candidates) => {
-    const found = candidates.flat().find((o) => !taken.has(o.id))
-    if (found) taken.add(found.id)
-    return found
-  }
-  let left = take(croppedOn('left'))
-  let right = take(croppedOn('right'))
-  const middle = take(whole) ?? take(pool)
-  left ??= take(whole, pool)
-  right ??= take(whole, pool)
-  return [left, middle, right].filter(Boolean)
-}
-
 async function inBatches(items, size, work) {
   const results = []
   for (let i = 0; i < items.length; i += size) {
@@ -235,7 +217,7 @@ for (const dir of [IMAGE_DIR, FACE_DIR]) {
 
 const groups = [...BASE_GROUPS, ...themes.map((theme) => ({ id: theme, label: labelOf(theme) }))].map((group) => {
   const members = kept.filter((o) => o.groups.includes(group.id))
-  const samples = group.id === 'uniform' ? preferGlobal(members).slice(0, 3) : spreadSamples(members)
+  const samples = group.id === 'uniform' ? preferGlobal(members).slice(0, 3) : spread(preferGlobal(members)).filter(Boolean)
   return { ...group, samples: samples.map((o) => o.id) }
 })
 const others = preferGlobal(kept.filter((o) => o.id.endsWith('-other') && o.crop === 'none')).slice(0, 3).map((o) => o.id)

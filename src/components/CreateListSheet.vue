@@ -87,7 +87,7 @@ async function create() {
     <div class="option">
       <span class="text">
         <strong>Servers</strong>
-        <span class="muted">Characters released on</span>
+        <span class="muted hint">Characters released on</span>
       </span>
       <SegmentedToggle v-model="jp" :options="SERVERS" label="Servers" />
     </div>
@@ -101,7 +101,7 @@ async function create() {
         <span class="muted">Trainers, staff and rivals</span>
       </span>
       <span class="faces">
-        <UmaPortrait v-for="id in otherSamples" :id="id" :key="id" size="var(--s16)" :tooltip="false" />
+        <UmaPortrait v-for="id in otherSamples" :id="id" :key="id" size="var(--face)" :tooltip="false" />
       </span>
     </label>
     <p v-if="error" class="error">{{ error }}</p>
@@ -174,6 +174,7 @@ async function create() {
 }
 
 .faces {
+  --face: var(--s16);
   align-self: flex-end;
   display: flex;
   padding-top: var(--s1);
@@ -199,5 +200,19 @@ async function create() {
 
 .create {
   flex: 2;
+}
+
+@media (max-width: 560px) {
+  .groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hint {
+    display: none;
+  }
+
+  .faces {
+    --face: var(--s10);
+  }
 }
 </style>

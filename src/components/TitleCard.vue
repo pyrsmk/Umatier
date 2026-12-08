@@ -1,11 +1,14 @@
+<script setup>
+defineProps({ title: { type: String, required: true } })
+</script>
+
 <template>
   <section class="card">
     <div class="main">
       <div class="text">
-        <div class="heading">
-          <h1><slot /></h1>
-          <slot name="badge" />
-        </div>
+        <h1>
+          {{ title }}<template v-if="$slots.badge">&nbsp;<span class="badge"><slot name="badge" /></span></template>
+        </h1>
         <p v-if="$slots.subtitle" class="kicker"><slot name="subtitle" /></p>
       </div>
       <div v-if="$slots.tools" class="tools"><slot name="tools" /></div>
@@ -62,11 +65,9 @@
   gap: var(--s1);
 }
 
-.heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s3);
+.badge {
+  display: inline-flex;
+  vertical-align: middle;
 }
 
 .tools {
@@ -77,5 +78,30 @@
 
 .side {
   flex: none;
+}
+
+@media (max-width: 560px) {
+  .card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--s3);
+  }
+
+  .main {
+    display: contents;
+  }
+
+  .text {
+    grid-area: 1 / 1;
+  }
+
+  .side {
+    grid-area: 1 / 2;
+  }
+
+  .tools {
+    grid-area: 2 / 1 / 3 / 3;
+  }
 }
 </style>

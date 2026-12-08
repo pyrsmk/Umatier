@@ -158,8 +158,7 @@ onBeforeUnmount(() => clearTimeout(statusTimer))
 <template>
   <main class="page">
     <template v-if="ready && !missing">
-      <TitleCard class="fade-in">
-        {{ list.title }}
+      <TitleCard class="fade-in" :title="list.title">
         <template #badge><CountChip :count="list.trainers" :to="trainersPath(list)" /></template>
         <template #subtitle><AppIcon name="outfit" :size="14" />{{ groupsLabel(list) }} · {{ subtitle }}</template>
         <template #tools>

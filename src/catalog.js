@@ -1,4 +1,5 @@
 import data from './data/umas.json'
+import { spread } from '../shared/spread.js'
 
 const characters = new Map(data.characters.map((character) => [character.id, character]))
 const outfits = new Map(data.outfits.map((outfit) => [outfit.id, outfit]))
@@ -34,6 +35,8 @@ export function isVisible(id, list) {
   const outfit = outfits.get(id)
   return Boolean(outfit) && (list.jp || outfit.global)
 }
+
+export const spreadOf = (ids) => spread(ids.map((id) => ({ id, crop: outfits.get(id)?.crop }))).map((item) => item?.id)
 
 export const visibleIn = (list, ids) => ids.filter((id) => isVisible(id, list))
 
