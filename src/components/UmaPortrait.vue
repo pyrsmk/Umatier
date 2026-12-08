@@ -8,15 +8,16 @@ const props = defineProps({
   score: { type: Number, default: null },
   face: Boolean,
   selected: Boolean,
+  named: Boolean,
 })
 
-const label = computed(() => labelOf(props.id))
+const label = computed(() => (props.named ? labelOf(props.id) : ''))
 const src = computed(() => (props.face ? faceOf(props.id) : imageOf(props.id)))
 </script>
 
 <template>
   <span class="portrait" :class="{ face, selected }" :style="{ '--size': size }">
-    <img :src="src" :alt="label" loading="lazy" draggable="false" />
+    <img :src="src" :alt="label" :title="label || undefined" loading="lazy" draggable="false" />
     <span v-if="score !== null" class="score">{{ score.toFixed(1) }}</span>
     <slot />
   </span>

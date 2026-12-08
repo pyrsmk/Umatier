@@ -66,7 +66,7 @@ function pick(id) {
         :aria-selected="selected.includes(id)"
         @click="pick(id)"
       >
-        <UmaPortrait :id="id" size="var(--s20)" :selected="selected.includes(id)" />
+        <UmaPortrait :id="id" size="var(--s20)" :selected="selected.includes(id)" named />
         <span class="name">{{ nameOf(id) }}</span>
       </button>
       <p v-if="!shown.length" class="empty muted">No unranked uma matches.</p>

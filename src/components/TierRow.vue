@@ -48,7 +48,7 @@ onBeforeUnmount(() => sortable?.destroy())
   <section class="row" :style="{ '--tint': `var(--tier-${rank})` }" :aria-label="`Tier ${rank}`">
     <span class="label">{{ rank }}</span>
     <div ref="tiles" class="tiles" :class="{ editable }" :data-rank="rank">
-      <UmaPortrait v-for="id in ids" :id="id" :key="id" class="tile" :data-id="id" :score="scores?.[id] ?? null">
+      <UmaPortrait v-for="id in ids" :id="id" :key="id" class="tile" :data-id="id" :score="scores?.[id] ?? null" named>
         <button v-if="editable" type="button" class="remove" :aria-label="`Unrank ${labelOf(id)}`" @click.stop="emit('move', { id, rank: 'none', beforeId: null })">
           <AppIcon name="trash" :size="14" />
         </button>
