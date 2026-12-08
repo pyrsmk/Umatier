@@ -74,7 +74,7 @@ onBeforeUnmount(() => sortable?.destroy())
   display: grid;
   place-items: center;
   width: var(--tier-label);
-  background: repeating-linear-gradient(135deg, var(--tint) 0 var(--s4), color-mix(in srgb, var(--tint) 78%, #ffffff) var(--s4) var(--s8));
+  background: var(--tint);
   color: var(--bg);
   font-family: var(--font-display);
   font-size: var(--text-page);
