@@ -6,6 +6,7 @@ import AppIcon from '../components/AppIcon.vue'
 import AppSpinner from '../components/AppSpinner.vue'
 import CreateListSheet from '../components/CreateListSheet.vue'
 import ListCard from '../components/ListCard.vue'
+import LogoMark from '../components/LogoMark.vue'
 import SearchField from '../components/SearchField.vue'
 import { api } from '../api.js'
 import { signedIn } from '../auth.js'
@@ -78,7 +79,10 @@ function startCreating() {
 <template>
   <main class="page">
     <div class="stack">
-      <h1>Every uma, ranked by everyone.</h1>
+      <div class="title">
+        <LogoMark class="mark" />
+        <h1>Every uma, ranked by everyone.</h1>
+      </div>
       <p class="muted">Pick a list, place the umas, and see where the community lands.</p>
     </div>
     <SearchField v-model="query" placeholder="Search or name a list…" />
@@ -111,6 +115,18 @@ function startCreating() {
 </template>
 
 <style scoped>
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.mark {
+  flex: none;
+  width: var(--s11);
+  height: var(--s11);
+}
+
 .create {
   display: flex;
   flex-direction: column;
