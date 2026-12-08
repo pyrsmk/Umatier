@@ -12,6 +12,7 @@ Commandes : voir [DEVELOPMENT.md](DEVELOPMENT.md). La synchro du catalogue passe
 - L'API répond en anglais avec un `code` stable ; `src/api.js` le traduit pour l'interface.
 - Un appel par bloc affiché, jamais un appel par petit élément : page de garde `/api/lists?sort=popular` et `?sort=new` ; page de liste `/api/lists/<liste>?user=<trainer>` (communauté, mon classement et celui du trainer affiché) ; profil `/api/profiles/<trainer>` puis ses listes `/api/profiles/<trainer>/rankings` ; trainers `/api/lists/<liste>/trainers`. La vue communautaire et les classements personnels sont la même page (`ListView`) : passer de l'une à l'autre ne recharge rien.
 - Toute requête passe par `src/api.js`, qui alimente la barre de chargement du haut (`LoadingBar`) ; un bloc en attente de ses données affiche `AppSpinner`.
+- Un classement s'enregistre à chaque mouvement d'uma (`PATCH /api/lists/<liste>/ranking` avec `{ ids, rank, before }`, `rank` nul pour retirer) : pas de bouton d'enregistrement. `src/outbox.js` met les mouvements en file, les garde tant que le serveur ne les a pas acceptés (hors ligne ou en erreur) et prévient au retour du réseau.
 - Le profil n'est chargé (`/api/me`) qu'au démarrage de l'app, sans bloquer l'affichage. La session est gardée en cache (`umatier:session`) : on ne la redemande à Neon qu'au retour d'une connexion Google, à l'expiration du jeton ou sur une réponse 401.
 
 ## Données

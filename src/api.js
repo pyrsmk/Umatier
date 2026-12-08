@@ -63,6 +63,7 @@ export const api = {
   list: (ref, user) => request(`/lists/${ref}${user ? `?${new URLSearchParams({ user })}` : ''}`),
   trainers: (id) => request(`/lists/${id}/trainers`),
   saveRanking: (id, tiers) => request(`/lists/${id}/ranking`, json('PUT', { tiers })),
+  moveInRanking: (id, move) => request(`/lists/${id}/ranking`, json('PATCH', move)),
   leave: (id) => request(`/lists/${id}/ranking`, { method: 'DELETE' }),
   profile: (ref) => request(`/profiles/${ref}`),
   profileRankings: (ref) => request(`/profiles/${ref}/rankings`),

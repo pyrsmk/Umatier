@@ -1,7 +1,6 @@
 import { query, one } from './db.js'
+import { RANKS } from '../../shared/tiers.js'
 import { titleKey } from './text.js'
-
-export const RANKS = ['SS', 'S', 'A', 'B', 'C', 'D', 'E']
 const MAX_ITEMS = 2000
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -22,6 +21,16 @@ export function cleanTiers(input) {
     tiers[rank] = items
   }
   return seen.size <= MAX_ITEMS ? tiers : null
+}
+
+const validItem = (item) => typeof item === 'string' && item.length > 0 && item.length <= 40
+
+export function cleanMove(input) {
+  const { ids, rank = null, before = null } = input ?? {}
+  if (!Array.isArray(ids) || !ids.length || ids.length > MAX_ITEMS || !ids.every(validItem)) return null
+  if (rank !== null && !RANKS.includes(rank)) return null
+  if (before !== null && !validItem(before)) return null
+  return { ids: [...new Set(ids)], rank, before }
 }
 
 const SCORES = `

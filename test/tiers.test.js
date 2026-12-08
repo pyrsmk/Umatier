@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { addItems, communityTiers, moveItem, rankOfScore } from '../src/tiers.js'
+import { communityTiers, moveItems, rankOfScore } from '../src/tiers.js'
 
 test('an average lands in the nearest tier', () => {
   assert.equal(rankOfScore(7), 'SS')
@@ -22,17 +22,17 @@ test('community scores are spread across tiers in score order', () => {
 
 test('moving an uma inserts it before its new neighbour', () => {
   const tiers = { SS: ['a', 'b'], S: ['c', 'd'] }
-  assert.deepEqual(moveItem(tiers, 'a', 'S', 'd'), { SS: ['b'], S: ['c', 'a', 'd'], A: [], B: [], C: [], D: [], E: [] })
-  assert.deepEqual(moveItem(tiers, 'c', 'SS', null).SS, ['a', 'b', 'c'])
+  assert.deepEqual(moveItems(tiers, ['a'], 'S', 'd'), { SS: ['b'], S: ['c', 'a', 'd'], A: [], B: [], C: [], D: [], E: [] })
+  assert.deepEqual(moveItems(tiers, ['c'], 'SS', null).SS, ['a', 'b', 'c'])
 })
 
 test('moving an uma out of the tiers unranks it', () => {
-  const next = moveItem({ SS: ['a', 'b'] }, 'a', 'none', null)
+  const next = moveItems({ SS: ['a', 'b'] }, ['a'], null, null)
   assert.deepEqual(next.SS, ['b'])
 })
 
-test('adding umas skips the ones already placed', () => {
-  const next = addItems({ SS: ['a'], S: [] }, 'S', ['a', 'b', 'c'])
-  assert.deepEqual(next.SS, ['a'])
+test('several umas move together, in order, into a ranking that does not exist yet', () => {
+  const next = moveItems(null, ['b', 'c'], 'S', null)
   assert.deepEqual(next.S, ['b', 'c'])
+  assert.deepEqual(next.SS, [])
 })

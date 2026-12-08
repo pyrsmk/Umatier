@@ -16,8 +16,8 @@ import { candidatesFor, groupsLabel } from '../catalog.js'
 import { ago, fullDate } from '../format.js'
 import { editPath, isSelf, listPath, rankingPath, trainersPath } from '../links.js'
 import { me } from '../me.js'
-import { pending, pendingFor, queueRanking } from '../outbox.js'
-import { addItems, communityTiers, emptyTiers, moveItem, placed } from '../tiers.js'
+import { flush, pending, pendingFor, queueMove, syncing } from '../outbox.js'
+import { communityTiers, emptyTiers, moveItems, placed, RANKS } from '../tiers.js'
 import { toast } from '../toast.js'
 
 const route = useRoute()
@@ -27,9 +27,7 @@ const list = ref(null)
 const scores = ref([])
 const mine = ref(null)
 const trainer = ref(null)
-const draft = ref(emptyTiers())
 const editing = ref(false)
-const saving = ref(false)
 const pickerRank = ref('')
 const quickRanking = ref(false)
 const leaving = ref(false)
@@ -41,15 +39,12 @@ const myTiers = computed(() => (list.value && pendingFor(list.value.id)) || mine
 const ranked = computed(() => placed(myTiers.value ?? {}).length > 0)
 const profile = computed(() => (view.value === 'mine' ? me.profile : trainer.value?.profile))
 const personalTiers = computed(() => (view.value === 'mine' ? myTiers.value : trainer.value?.tiers) ?? emptyTiers())
-const shownTiers = computed(() => {
-  if (view.value === 'community') return communityTiers(scores.value)
-  return editing.value ? draft.value : { ...emptyTiers(), ...personalTiers.value }
-})
+const shownTiers = computed(() => (view.value === 'community' ? communityTiers(scores.value) : { ...emptyTiers(), ...personalTiers.value }))
 const scoreOf = computed(() => (view.value === 'community' ? Object.fromEntries(scores.value.map(({ id, score }) => [id, score])) : null))
 const subtitle = computed(() => (view.value === 'trainer' ? `${groupsLabel(list.value)} · ranked ${ago(trainer.value?.updatedAt)}` : groupsLabel(list.value)))
 const candidates = computed(() => {
   if (!list.value) return []
-  const taken = new Set(placed(draft.value))
+  const taken = new Set(placed(myTiers.value))
   return candidatesFor(list.value).filter((item) => !taken.has(item))
 })
 const trainerLoaded = computed(() => trainer.value?.profile.name.toLowerCase() === user.value?.toLowerCase())
@@ -57,8 +52,7 @@ const missing = computed(() => view.value === 'trainer' && Boolean(list.value) &
 const ready = computed(() => Boolean(list.value) && (view.value !== 'trainer' || trainerLoaded.value))
 
 const status = computed(() => {
-  if (saving.value) return { icon: 'clock', label: 'Saving…' }
-  if (list.value && pending.value[list.value.id]) return { icon: 'clock', label: 'Waiting to sync' }
+  if (list.value && pending.value[list.value.id]) return syncing.value ? { icon: 'clock', label: 'Saving…' } : { icon: 'clock', label: 'Waiting to sync' }
   return { icon: 'check', label: 'Saved' }
 })
 const statusShown = ref(false)
@@ -89,13 +83,12 @@ async function load() {
   if (view.value === 'trainer' && !data.trainer) return (error.value = 'This trainer does not exist.')
   list.value = data.list
   scores.value = data.scores
-  mine.value = data.mine
+  mine.value = pendingFor(data.list.id) ? { tiers: pendingFor(data.list.id), updatedAt: new Date().toISOString() } : data.mine
   trainer.value = data.trainer
   if (route.path !== canonicalPath()) router.replace({ path: canonicalPath(), query: route.query })
 }
 
 function startEditing() {
-  draft.value = { ...emptyTiers(), ...(myTiers.value ?? {}) }
   editing.value = true
 }
 
@@ -116,24 +109,24 @@ watch(
   { immediate: true },
 )
 
-function update(next) {
-  draft.value = next
+function update({ ids, rank, before = null }) {
+  const move = { ids, rank: RANKS.includes(rank) ? rank : null, before }
+  const tiers = moveItems(myTiers.value, move.ids, move.rank, move.before)
+  mine.value = { tiers, updatedAt: new Date().toISOString() }
+  queueMove(list.value.id, tiers, move)
 }
 
 function add(ids) {
-  update(addItems(draft.value, pickerRank.value, ids))
+  update({ ids, rank: pickerRank.value })
   pickerRank.value = ''
 }
 
-async function apply() {
-  const tiers = draft.value
-  mine.value = { tiers, updatedAt: new Date().toISOString() }
+async function visualize() {
+  if (!myTiers.value) return router.push(listPath(list.value))
   editing.value = false
-  saving.value = true
   router.replace({ query: {} })
-  await queueRanking(list.value.id, tiers)
-  saving.value = false
-  load()
+  await flush()
+  if (!pendingFor(list.value.id)) load()
 }
 
 async function share() {
@@ -170,7 +163,7 @@ onBeforeUnmount(() => clearTimeout(statusTimer))
             <AppButton v-if="!editing" variant="ghost" :to="listPath(list)"><AppIcon name="lists" :size="16" />Community ranking</AppButton>
             <AppButton v-if="!editing" @click="share"><AppIcon name="link" :size="16" />Share</AppButton>
             <template v-if="view === 'mine'">
-              <AppButton v-if="editing" @click="apply"><AppIcon name="save" :size="16" />Save</AppButton>
+              <AppButton v-if="editing" @click="visualize"><AppIcon name="eye" :size="16" />Visualize</AppButton>
               <AppButton v-else variant="ghost" @click="startEditing"><AppIcon name="edit" :size="16" />Edit</AppButton>
             </template>
             <Transition name="fade">
@@ -190,7 +183,7 @@ onBeforeUnmount(() => clearTimeout(statusTimer))
         :scores="scoreOf"
         :editable="editing"
         @add="pickerRank = $event"
-        @move="({ id: item, rank, beforeId }) => update(moveItem(draft, item, rank, beforeId))"
+        @move="({ id: item, rank, beforeId }) => update({ ids: [item], rank, before: beforeId })"
       />
       <button v-if="editing" type="button" class="leave" @click="leaving = true">Leave this list</button>
       <div v-else-if="view === 'trainer'" class="actions">
@@ -200,10 +193,10 @@ onBeforeUnmount(() => clearTimeout(statusTimer))
       <QuickRankSheet
         :open="quickRanking"
         :list="list"
-        :tiers="draft"
+        :tiers="shownTiers"
         :candidates="candidates"
         @close="quickRanking = false"
-        @rank="(item, rank) => update(moveItem(draft, item, rank, null))"
+        @rank="(item, rank) => update({ ids: [item], rank })"
       />
       <BottomSheet :open="leaving" title="Leave this list?" centered @close="leaving = false">
         <p class="muted">Your ranking will be removed and stop counting in the community vote. A list nobody ranks anymore disappears.</p>

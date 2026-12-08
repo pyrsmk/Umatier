@@ -12,14 +12,14 @@ Umatier est un créateur de tier lists communautaires pour Umamusume: Pretty Der
 - **Serveur Global ou JP** : un interrupteur masque les personnages et tenues pas encore sortis en Global.
 - **Profils publics** avec un nom de dresseur et une uma en avatar ; aucun nom ni e-mail Google n'est affiché.
 - **Partage** : un lien vers son classement, avec un aperçu propre dans Discord, WhatsApp ou les moteurs de recherche.
-- **Hors ligne** : les listes déjà vues restent consultables, et les classements modifiés hors ligne se synchronisent au retour du réseau.
+- **Hors ligne** : les listes déjà vues restent consultables, et les classements modifiés hors ligne se synchronisent au retour du réseau, avec une notification une fois l'envoi terminé.
 
 ## Utilisation
 
 1. Ouvrir l'app et parcourir les listes sans compte.
 2. Se connecter avec Google, puis choisir un nom de dresseur et un avatar.
 3. Chercher une liste ; si elle n'existe pas, la créer depuis la recherche.
-4. Toucher le « + » d'une catégorie pour y ajouter des umas (un appui long en sélectionne plusieurs), et glisser une uma pour la déplacer.
+4. Toucher le « + » d'une catégorie pour y ajouter des umas (un appui long en sélectionne plusieurs), et glisser une uma pour la déplacer. Chaque changement s'enregistre aussitôt ; « Visualize » ramène à la vue normale de la liste.
 5. Pour aller plus vite, lancer « Quick rank » depuis le bandeau au-dessus des catégories : les touches 1 à 7 rangent l'uma affichée de SS à E, les flèches reviennent en arrière ou passent la suivante.
 6. Partager son classement avec le bouton lien.
 
