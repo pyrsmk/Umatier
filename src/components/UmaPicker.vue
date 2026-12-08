@@ -5,7 +5,7 @@ import AppIcon from './AppIcon.vue'
 import BottomSheet from './BottomSheet.vue'
 import SearchField from './SearchField.vue'
 import UmaPortrait from './UmaPortrait.vue'
-import { labelOf, nameOf } from '../catalog.js'
+import { isOther, labelOf, nameOf } from '../catalog.js'
 
 const props = defineProps({
   open: Boolean,
@@ -20,7 +20,7 @@ const query = ref('')
 const multi = ref(false)
 const selected = ref([])
 
-const sorted = computed(() => [...props.candidates].sort((a, b) => labelOf(a).localeCompare(labelOf(b))))
+const sorted = computed(() => [...props.candidates].sort((a, b) => isOther(a) - isOther(b) || labelOf(a).localeCompare(labelOf(b))))
 
 const shown = computed(() => {
   const words = query.value.toLowerCase().trim()

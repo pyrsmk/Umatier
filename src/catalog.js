@@ -31,6 +31,8 @@ export function labelOf(id) {
   return title ? `${nameOf(id)} · ${title}` : nameOf(id)
 }
 
+export const isOther = (id) => Boolean(characters.get(outfits.get(id)?.char)?.other)
+
 export function isVisible(id, list) {
   const outfit = outfits.get(id)
   return Boolean(outfit) && (list.jp || outfit.global)
