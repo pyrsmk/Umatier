@@ -28,7 +28,7 @@ async function google() {
 </script>
 
 <template>
-  <BottomSheet :open="signInNext !== null" title="Sign in" centered @close="close">
+  <BottomSheet :open="signInNext !== null" :close-button="false" centered @close="close">
     <div class="body">
       <div class="mosaic" aria-hidden="true">
         <UmaPortrait v-for="(id, index) in faces" :id="id" :key="id" size="100%" :style="{ '--tint': `var(--tier-${RANKS[index % RANKS.length]})` }" />

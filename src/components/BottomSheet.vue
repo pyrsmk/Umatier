@@ -3,7 +3,8 @@ import AppIcon from './AppIcon.vue'
 
 defineProps({
   open: Boolean,
-  title: { type: String, required: true },
+  title: { type: String, default: '' },
+  closeButton: { type: Boolean, default: true },
   centered: Boolean,
 })
 const emit = defineEmits(['close'])
@@ -13,12 +14,12 @@ const emit = defineEmits(['close'])
   <Teleport to="body">
     <Transition name="fade">
       <div v-if="open" class="overlay" :class="{ centered }" @click.self="emit('close')">
-        <section class="sheet" role="dialog" aria-modal="true" :aria-label="title">
+        <section class="sheet" role="dialog" aria-modal="true" :aria-label="title || undefined">
           <span v-if="!centered" class="handle" />
-          <header>
+          <header v-if="title || closeButton || $slots.aside">
             <h2>{{ title }}</h2>
             <slot name="aside" />
-            <button type="button" class="close" aria-label="Close" @click="emit('close')"><AppIcon name="close" :size="18" /></button>
+            <button v-if="closeButton" type="button" class="close" aria-label="Close" @click="emit('close')"><AppIcon name="close" :size="18" /></button>
           </header>
           <slot />
           <footer v-if="$slots.footer"><slot name="footer" /></footer>
