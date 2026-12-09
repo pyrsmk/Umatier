@@ -1,9 +1,13 @@
 <script setup>
+import { useRoute } from 'vue-router'
 import AppLogo from './AppLogo.vue'
 import { signedIn } from '../auth.js'
 import { faceOf } from '../catalog.js'
 import { profilePath } from '../links.js'
 import { me } from '../me.js'
+import { askSignIn } from '../signin.js'
+
+const route = useRoute()
 </script>
 
 <template>
@@ -13,7 +17,7 @@ import { me } from '../me.js'
       <RouterLink v-if="me.profile" :to="profilePath(me.profile)" class="avatar" aria-label="Your profile">
         <img :src="faceOf(me.profile.avatar)" alt="" />
       </RouterLink>
-      <RouterLink v-else-if="!signedIn" to="/signin" class="sign-in">Sign in</RouterLink>
+      <button v-else-if="!signedIn" type="button" class="sign-in" @click="askSignIn(route.fullPath)">Sign in</button>
     </div>
   </header>
 </template>
@@ -66,6 +70,7 @@ import { me } from '../me.js'
   padding: 0 var(--s3);
   border: 2px solid #ffffff;
   border-radius: 999px;
+  background: transparent;
   color: #ffffff;
   font-family: var(--font-round);
   font-size: var(--text-small);

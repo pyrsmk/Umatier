@@ -13,6 +13,7 @@ import { signedIn } from '../auth.js'
 import { groupsLabel, visibleIn } from '../catalog.js'
 import { editPath, listPath } from '../links.js'
 import { online } from '../network.js'
+import { askSignIn } from '../signin.js'
 
 const route = useRoute()
 const router = useRouter()
@@ -72,7 +73,7 @@ loadBlock('popular', popular)
 loadBlock('new', fresh)
 
 function startCreating(title) {
-  if (!signedIn.value) return router.push({ path: '/signin', query: { next: route.fullPath } })
+  if (!signedIn.value) return askSignIn(route.fullPath)
   draft.value = title
   creating.value = true
 }

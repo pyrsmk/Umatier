@@ -1,11 +1,15 @@
 <script setup>
 import LogoMark from './LogoMark.vue'
 
-defineProps({ big: Boolean })
+defineProps({ big: Boolean, plain: Boolean })
 </script>
 
 <template>
-  <RouterLink to="/" class="logo" :class="{ big }" aria-label="Umatier home">
+  <span v-if="plain" class="logo" :class="{ big }">
+    <LogoMark />
+    <span>Umatier</span>
+  </span>
+  <RouterLink v-else to="/" class="logo" :class="{ big }" aria-label="Umatier home">
     <LogoMark />
     <span>Umatier</span>
   </RouterLink>
