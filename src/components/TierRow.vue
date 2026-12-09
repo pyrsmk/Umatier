@@ -25,8 +25,6 @@ onMounted(() => {
     preventOnFilter: false,
     animation: 150,
     forceFallback: true,
-    delay: 150,
-    delayOnTouchOnly: true,
     scroll: true,
     scrollSensitivity: 96,
     bubbleScroll: true,
@@ -112,6 +110,7 @@ onBeforeUnmount(() => sortable?.destroy())
 
 .editable .tile {
   cursor: grab;
+  touch-action: none;
 }
 
 .remove {
