@@ -122,7 +122,7 @@ function startCreating() {
 
 <style scoped>
 .home {
-  gap: var(--s10);
+  gap: var(--s4);
   padding-top: var(--s10);
 }
 
@@ -157,7 +157,6 @@ function startCreating() {
 
 @media (max-width: 560px) {
   .home {
-    gap: var(--s4);
     padding-top: var(--s6);
   }
 
