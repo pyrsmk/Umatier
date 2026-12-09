@@ -5,7 +5,7 @@ Umatier est un créateur de tier lists communautaires pour Umamusume: Pretty Der
 ## Fonctionnalités
 
 - **Listes communes** : une liste se crée à partir d'un nom libre et unique, et disparaît d'elle-même quand plus personne n'y a de classement.
-- **Un classement par personne et par liste**, modifiable à tout moment par glisser-déposer entre les catégories.
+- **Un classement par personne et par liste**, modifiable à tout moment : on touche une uma pour choisir sa catégorie.
 - **Classement rapide** : les umas pas encore classées défilent une à une, et chacune se range d'un clic sur sa catégorie ou avec les touches 1 à 7.
 - **Vote de la communauté** : chaque uma est placée selon la moyenne de tous les classements de la liste.
 - **Tenues** : à la création, on choisit les groupes de tenues de la liste (Uniform, Racing, Casual, Alt, Halloween, Summer…) et si les personnages secondaires en font partie.
@@ -19,7 +19,7 @@ Umatier est un créateur de tier lists communautaires pour Umamusume: Pretty Der
 1. Ouvrir l'app et parcourir les listes sans compte.
 2. Se connecter avec Google, puis choisir un nom de dresseur et un avatar.
 3. Chercher une liste, ou en créer une avec « Create a new list ».
-4. Son classement se modifie directement depuis sa page : toucher le « + » d'une catégorie (au survol de la ligne sur ordinateur) pour y ajouter des umas (un appui long en sélectionne plusieurs), et glisser une uma pour la déplacer. Chaque changement s'enregistre aussitôt.
+4. Son classement se modifie directement depuis sa page : toucher le « + » d'une catégorie (au survol de la ligne sur ordinateur) pour y ajouter des umas (un appui long en sélectionne plusieurs), et toucher une uma pour la changer de catégorie ou la retirer. Chaque changement s'enregistre aussitôt.
 5. Pour aller plus vite, lancer « Quick rank » depuis le bandeau au-dessus des catégories : les touches 1 à 7 rangent l'uma affichée de SS à E, les flèches reviennent en arrière ou passent la suivante.
 6. Partager son classement avec le bouton lien.
 

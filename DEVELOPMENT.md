@@ -2,7 +2,7 @@
 
 ## Stack
 
-- **Vue 3** + **Vite** pour l'app, **vue-router**, **SortableJS** pour le glisser-déposer.
+- **Vue 3** + **Vite** pour l'app, **vue-router**.
 - **Fonctions Vercel** (`api/`) en Node 24, servies en local par un plugin Vite (`dev/api-plugin.js`).
 - **Postgres** chez **Neon**, schéma appliqué automatiquement au premier appel.
 - **Neon Auth** (Better Auth managé) pour la connexion Google ; le serveur vérifie les jetons contre le JWKS de Neon.

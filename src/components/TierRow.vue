@@ -1,56 +1,27 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref } from 'vue'
-import Sortable from 'sortablejs'
 import AppIcon from './AppIcon.vue'
 import UmaPortrait from './UmaPortrait.vue'
 import { labelOf } from '../catalog.js'
 
-const props = defineProps({
+defineProps({
   rank: { type: String, required: true },
   ids: { type: Array, required: true },
   scores: { type: Object, default: null },
   editable: Boolean,
 })
-const emit = defineEmits(['add', 'move', 'dragging'])
-
-const tiles = ref(null)
-let sortable = null
-
-onMounted(() => {
-  if (!props.editable) return
-  sortable = Sortable.create(tiles.value, {
-    group: 'tiers',
-    draggable: '.tile',
-    filter: '.remove',
-    preventOnFilter: false,
-    animation: 150,
-    forceFallback: true,
-    scroll: true,
-    scrollSensitivity: 96,
-    bubbleScroll: true,
-    onStart: () => emit('dragging', true),
-    onEnd: ({ item, from, to, oldIndex }) => {
-      emit('dragging', false)
-      const beforeId = item.nextElementSibling?.dataset.id ?? null
-      item.remove()
-      from.insertBefore(item, from.children[oldIndex] ?? null)
-      emit('move', { id: item.dataset.id, rank: to.dataset.rank, beforeId })
-    },
-  })
-})
-
-onBeforeUnmount(() => sortable?.destroy())
+const emit = defineEmits(['add', 'pick'])
 </script>
 
 <template>
   <section class="row" :style="{ '--tint': `var(--tier-${rank})` }" :aria-label="`Tier ${rank}`">
     <span class="label">{{ rank }}</span>
-    <div ref="tiles" class="tiles" :class="{ editable }" :data-rank="rank">
-      <UmaPortrait v-for="id in ids" :id="id" :key="id" class="tile" :data-id="id" :score="scores?.[id] ?? null" named>
-        <button v-if="editable" type="button" class="remove" :aria-label="`Unrank ${labelOf(id)}`" @click.stop="emit('move', { id, rank: 'none', beforeId: null })">
-          <AppIcon name="trash" :size="14" />
+    <div class="tiles">
+      <template v-for="id in ids" :key="id">
+        <button v-if="editable" type="button" class="tile" :aria-label="`Change the rank of ${labelOf(id)}`" @click="emit('pick', id)">
+          <UmaPortrait :id="id" named />
         </button>
-      </UmaPortrait>
+        <UmaPortrait v-else :id="id" :score="scores?.[id] ?? null" named />
+      </template>
       <button v-if="editable" type="button" class="add" :aria-label="`Add umas to ${rank}`" @click="emit('add', rank)">
         <AppIcon name="plus" :size="26" />
       </button>
@@ -127,40 +98,18 @@ onBeforeUnmount(() => sortable?.destroy())
   opacity: 1;
 }
 
-.editable .tile {
-  cursor: grab;
-  touch-action: none;
-}
-
-.remove {
-  position: absolute;
-  top: var(--s1);
-  right: var(--s1);
-  display: grid;
-  place-items: center;
-  width: var(--s6);
-  height: var(--s6);
+.tile {
+  display: inline-flex;
   padding: 0;
   border: 0;
-  border-radius: 50%;
-  background: var(--bg);
-  color: var(--danger);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.15s;
+  border-radius: var(--radius-small);
+  background: transparent;
 }
 
-.tile:hover .remove,
-.remove:focus-visible {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.tile.sortable-chosen .remove {
-  display: none;
-}
-
-:global(.sortable-ghost) {
-  opacity: 0.4;
+@media (hover: hover) {
+  .tile:not(:active):hover {
+    box-shadow: var(--lift);
+    transform: translateY(calc(var(--s1) * -0.5));
+  }
 }
 </style>

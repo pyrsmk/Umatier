@@ -7,6 +7,7 @@ import BottomSheet from '../components/BottomSheet.vue'
 import CountChip from '../components/CountChip.vue'
 import QuickRankBanner from '../components/QuickRankBanner.vue'
 import QuickRankSheet from '../components/QuickRankSheet.vue'
+import RankSheet from '../components/RankSheet.vue'
 import TierBoard from '../components/TierBoard.vue'
 import TitleCard from '../components/TitleCard.vue'
 import TrainerBadge from '../components/TrainerBadge.vue'
@@ -29,6 +30,7 @@ const mine = ref(null)
 const trainer = ref(null)
 const pickerRank = ref('')
 const quickRanking = ref(false)
+const picked = ref('')
 const leaving = ref(false)
 const error = ref('')
 
@@ -159,7 +161,7 @@ onBeforeUnmount(() => clearTimeout(statusTimer))
         :scores="scoreOf"
         :editable="editing"
         @add="pickerRank = $event"
-        @move="({ id: item, rank, beforeId }) => update({ ids: [item], rank, before: beforeId })"
+        @pick="picked = $event"
       />
       <button v-if="editing" type="button" class="leave" @click="leaving = true">Leave this list</button>
       <div v-else-if="view === 'trainer'" class="actions">
@@ -174,6 +176,7 @@ onBeforeUnmount(() => clearTimeout(statusTimer))
         @close="quickRanking = false"
         @rank="(item, rank) => update({ ids: [item], rank })"
       />
+      <RankSheet :id="picked" :list="list" :tiers="shownTiers" @close="picked = ''" @rank="(item, rank) => update({ ids: [item], rank })" />
       <BottomSheet :open="leaving" title="Leave this list?" centered @close="leaving = false">
         <p class="muted">Your ranking will be removed and stop counting in the community vote. A list nobody ranks anymore disappears.</p>
         <template #footer>

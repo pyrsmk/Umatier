@@ -21,7 +21,6 @@
     "@fontsource/roboto": "^5.3.1",
     "jose": "^6.3.0",
     "pg": "^8.23.1",
-    "sortablejs": "^1.15.7",
     "vue": "^3.5.47",
     "vue-router": "^5.6.1"
   },
