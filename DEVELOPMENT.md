@@ -3,7 +3,6 @@
 ## Stack
 
 - **Vue 3** + **Vite** pour l'app, **vue-router**, **SortableJS** pour le glisser-déposer.
-- **vite-plugin-pwa** (service worker Workbox écrit à la main dans `src/sw.js`).
 - **Fonctions Vercel** (`api/`) en Node 24, servies en local par un plugin Vite (`dev/api-plugin.js`).
 - **Postgres** chez **Neon**, schéma appliqué automatiquement au premier appel.
 - **Neon Auth** (Better Auth managé) pour la connexion Google ; le serveur vérifie les jetons contre le JWKS de Neon.
@@ -36,7 +35,7 @@
 | `npm run build` | build de production dans `dist/` |
 | `npm test` | tests unitaires (`node --test`) |
 | `npm run sync` | synchro des personnages, tenues et visuels (`-- --force` pour retélécharger les images) |
-| `npm run icons` | régénère les icônes PWA et l'image de partage dans `public/` |
+| `npm run icons` | régénère les icônes et l'image de partage dans `public/` |
 | `npm run db:init` | applique le schéma sur `DATABASE_URL` |
 
 ## Déploiement Vercel

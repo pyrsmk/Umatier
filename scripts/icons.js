@@ -79,9 +79,6 @@ await writeFile(new URL('icon.svg', PUBLIC), icon())
 const outputs = [
   ['favicon.png', icon({ background: false, scale: 1.5 }), 64],
   ['apple-touch-icon.png', icon({ padding: true }), 180],
-  ['pwa-192.png', icon(), 192],
-  ['pwa-512.png', icon(), 512],
-  ['pwa-maskable-512.png', icon({ padding: true }), 512],
 ]
 for (const [file, svg, size] of outputs) {
   await sharp(Buffer.from(svg)).resize(size, size).png().toFile(new URL(file, PUBLIC).pathname)

@@ -30,7 +30,7 @@ Commandes : voir [DEVELOPMENT.md](DEVELOPMENT.md). La synchro du catalogue passe
 - La connexion n'utilise pas le SDK de Neon, trop lourd : `src/auth.js` appelle directement les routes Better Auth de Neon Auth (`/sign-in/social`, `/get-session`, `/sign-out`). Au retour de Google, `get-session` reçoit le paramètre `neon_auth_session_verifier` de l'URL ; le jeton de l'API arrive dans l'en-tête `set-auth-jwt`. Ce protocole n'est pas documenté par Neon : si la connexion casse, comparer avec le code de `@neondatabase/auth`.
 - Le client ne peut rien importer depuis `api/` : en dev, toute requête `/api/…` part vers les fonctions serverless. Le code commun vit dans `shared/`.
 - Les réécritures `/l/…` et `/u/…` vers `api/share.js` n'existent que sur Vercel ; en local, l'app sert ces routes sans métadonnées de partage.
-- Le service worker garde les images d'umas indéfiniment (`CacheFirst`) : quand une synchro modifie des images existantes (`--force`, changement de cadrage), incrémenter `UMAS_CACHE` dans `src/sw.js`, sinon les appareils déjà passés sur l'app gardent les anciennes.
+- L'app n'a plus de service worker. `public/sw.js` reste publié pour désinstaller l'ancien et vider ses caches sur les appareils déjà passés sur l'app : ne pas le supprimer.
 - Le glisser-déposer annule le déplacement fait par SortableJS dans le DOM avant de mettre à jour les données (`TierRow.vue`), sinon Vue et le DOM divergent.
 
 ## Tester l'API sans compte Neon
