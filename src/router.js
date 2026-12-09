@@ -29,5 +29,5 @@ router.beforeEach(async (to, from) => {
   const next = { query: { next: to.fullPath } }
   if ((to.meta.profile || to.meta.signedIn) && !signedIn.value) return { path: '/signin', ...next }
   if (signedIn.value && !me.profile && to.path !== '/setup' && to.path !== '/signin') return { path: '/setup', ...next }
-  if (to.name === 'edit') return { path: `/l/${to.params.list}/u/${me.profile.name.toLowerCase()}`, query: { edit: '' } }
+  if (to.name === 'edit') return { path: `/l/${to.params.list}/u/${me.profile.name.toLowerCase()}` }
 })

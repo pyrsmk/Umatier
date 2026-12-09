@@ -100,12 +100,31 @@ onBeforeUnmount(() => sortable?.destroy())
   border-radius: var(--radius-small);
   background: transparent;
   color: var(--tint);
+  opacity: 0.5;
+  transition:
+    background-color 0.15s ease,
+    opacity 0.15s ease,
+    transform 0.2s ease;
 }
 
 @media (hover: hover) {
-  .add:hover {
-    background: color-mix(in srgb, var(--tint) 12%, transparent);
+  .add {
+    opacity: 0;
   }
+
+  .row:hover .add {
+    opacity: 0.5;
+  }
+
+  .row .add:hover {
+    background: color-mix(in srgb, var(--tint) 12%, transparent);
+    opacity: 1;
+  }
+}
+
+.row .add:focus-visible,
+.row .add:active {
+  opacity: 1;
 }
 
 .editable .tile {

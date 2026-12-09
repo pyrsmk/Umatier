@@ -16,7 +16,7 @@ import { candidatesFor, groupsLabel } from '../catalog.js'
 import { ago, fullDate } from '../format.js'
 import { editPath, isSelf, listPath, rankingPath, trainersPath } from '../links.js'
 import { me } from '../me.js'
-import { flush, pending, pendingFor, queueMove, syncing } from '../outbox.js'
+import { pending, pendingFor, queueMove, syncing } from '../outbox.js'
 import { communityTiers, emptyTiers, moveItems, placed, RANKS } from '../tiers.js'
 import { toast } from '../toast.js'
 
@@ -27,7 +27,6 @@ const list = ref(null)
 const scores = ref([])
 const mine = ref(null)
 const trainer = ref(null)
-const editing = ref(false)
 const pickerRank = ref('')
 const quickRanking = ref(false)
 const leaving = ref(false)
@@ -49,6 +48,7 @@ const candidates = computed(() => {
 })
 const trainerLoaded = computed(() => trainer.value?.profile.name.toLowerCase() === user.value?.toLowerCase())
 const missing = computed(() => view.value === 'trainer' && Boolean(list.value) && trainerLoaded.value && !trainer.value.tiers)
+const editing = computed(() => view.value === 'mine')
 const ready = computed(() => Boolean(list.value) && (view.value !== 'trainer' || trainerLoaded.value))
 
 const status = computed(() => {
@@ -88,18 +88,6 @@ async function load() {
   if (route.path !== canonicalPath()) router.replace({ path: canonicalPath(), query: route.query })
 }
 
-function startEditing() {
-  editing.value = true
-}
-
-watch(
-  () => [view.value, route.query.edit, list.value],
-  () => {
-    if (!list.value || view.value !== 'mine') return (editing.value = false)
-    if (!editing.value && (route.query.edit !== undefined || !myTiers.value)) startEditing()
-  },
-)
-
 watch(
   user,
   () => {
@@ -119,14 +107,6 @@ function update({ ids, rank, before = null }) {
 function add(ids) {
   update({ ids, rank: pickerRank.value })
   pickerRank.value = ''
-}
-
-async function visualize() {
-  if (!myTiers.value) return router.push(listPath(list.value))
-  editing.value = false
-  router.replace({ query: {} })
-  await flush()
-  if (!pendingFor(list.value.id)) load()
 }
 
 async function share() {
@@ -160,12 +140,8 @@ onBeforeUnmount(() => clearTimeout(statusTimer))
             <AppButton @click="share"><AppIcon name="link" :size="16" />Share</AppButton>
           </template>
           <template v-else>
-            <AppButton v-if="!editing" variant="ghost" :to="listPath(list)"><AppIcon name="lists" :size="16" />Community ranking</AppButton>
-            <AppButton v-if="!editing" @click="share"><AppIcon name="link" :size="16" />Share</AppButton>
-            <template v-if="view === 'mine'">
-              <AppButton v-if="editing" @click="visualize"><AppIcon name="eye" :size="16" />Visualize</AppButton>
-              <AppButton v-else variant="ghost" @click="startEditing"><AppIcon name="edit" :size="16" />Edit</AppButton>
-            </template>
+            <AppButton variant="ghost" :to="listPath(list)"><AppIcon name="lists" :size="16" />Community ranking</AppButton>
+            <AppButton @click="share"><AppIcon name="link" :size="16" />Share</AppButton>
             <Transition name="fade">
               <span v-if="statusShown" class="status" :class="status.icon"><AppIcon :name="status.icon" :size="16" />{{ status.label }}</span>
             </Transition>
@@ -176,7 +152,7 @@ onBeforeUnmount(() => clearTimeout(statusTimer))
       </TitleCard>
       <QuickRankBanner v-if="editing && candidates.length" class="fade-in" :count="candidates.length" @start="quickRanking = true" />
       <TierBoard
-        :key="`${view}-${editing}`"
+        :key="view"
         class="fade-in"
         :list="list"
         :tiers="shownTiers"
