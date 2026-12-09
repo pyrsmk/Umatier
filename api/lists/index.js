@@ -5,12 +5,14 @@ import { cleanTitle, titleKey } from '../_lib/text.js'
 
 const MAX_TITLE = 80
 const MAX_GROUPS = 20
+const PAGE = 50
 
 export default handler(
   {
     async GET(req, res) {
       const key = titleKey(param(req, 'q'))
-      const lists = await listSummaries({ key, sort: param(req, 'sort'), limit: 8 })
+      const offset = Math.max(0, Number.parseInt(param(req, 'offset'), 10) || 0)
+      const lists = await listSummaries({ key, limit: PAGE, offset })
       const exact = key ? await one('select id, title from lists where title_key = $1', [key]) : null
       send(res, 200, { lists, exact })
     },

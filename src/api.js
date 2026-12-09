@@ -57,8 +57,7 @@ async function send(path, options = {}, retried = false) {
 const json = (method, payload) => ({ method, body: JSON.stringify(payload) })
 
 export const api = {
-  lists: (sort) => request(`/lists?${new URLSearchParams({ sort })}`),
-  search: (q) => request(`/lists?${new URLSearchParams({ q })}`),
+  lists: ({ q = '', offset = 0 } = {}) => request(`/lists?${new URLSearchParams({ q, offset })}`),
   createList: (payload) => request('/lists', json('POST', payload)),
   list: (ref, user) => request(`/lists/${ref}${user ? `?${new URLSearchParams({ user })}` : ''}`),
   trainers: (id) => request(`/lists/${id}/trainers`),

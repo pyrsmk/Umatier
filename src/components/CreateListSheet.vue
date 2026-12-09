@@ -53,7 +53,7 @@ watch(name, (value) => {
   clearTimeout(check)
   if (!value.trim()) return
   check = setTimeout(async () => {
-    const { exact } = await api.search(value).catch(() => ({ exact: undefined }))
+    const { exact } = await api.lists({ q: value }).catch(() => ({ exact: undefined }))
     if (exact !== undefined && value === name.value) free.value = !exact
   }, 300)
 })

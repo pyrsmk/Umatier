@@ -57,11 +57,11 @@ export const listSummary = (id) => one(`${SUMMARY} where l.id = $1`, [id])
 
 export const listByRef = (ref) => (isUuid(ref) ? listSummary(ref) : one(`${SUMMARY} where l.title_key = $1`, [titleKey(ref)]))
 
-export function listSummaries({ key, sort, limit = 30 }) {
-  const order = sort === 'new' ? 'l.created_at desc' : 'trainers desc, l.created_at desc'
+export function listSummaries({ key, limit, offset }) {
+  const order = 'order by trainers desc, l.created_at desc, l.id'
   return key
-    ? query(`${SUMMARY} where l.title_key like '%' || $1 || '%' order by ${order} limit $2`, [key, limit])
-    : query(`${SUMMARY} order by ${order} limit $1`, [limit])
+    ? query(`${SUMMARY} where l.title_key like '%' || $1 || '%' ${order} limit $2 offset $3`, [key, limit, offset])
+    : query(`${SUMMARY} ${order} limit $1 offset $2`, [limit, offset])
 }
 
 export const profileOf = (userId) => one(`${PROFILE} where user_id = $1`, [userId])
