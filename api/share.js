@@ -50,7 +50,7 @@ function tags({ title, description, path }, origin) {
     `<meta property="og:title" content="${escape(title)}" />`,
     `<meta property="og:description" content="${escape(description)}" />`,
     `<meta property="og:url" content="${escape(url)}" />`,
-    `<meta property="og:image" content="${origin}/og.png" />`,
+    `<meta property="og:image" content="${origin}/og.png?v=2" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
     `<meta property="og:image:alt" content="Umatier, community tier lists for Umamusume" />`,

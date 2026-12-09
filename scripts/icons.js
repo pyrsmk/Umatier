@@ -1,4 +1,5 @@
-import { writeFile } from 'node:fs/promises'
+import { readFile, writeFile } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 
 const PUBLIC = new URL('../public/', import.meta.url)
@@ -24,16 +25,54 @@ const icon = ({ padding = false, background = true, scale = padding ? 0.8 : 1 } 
 </svg>`
 }
 
+const UMAS = JSON.parse(await readFile(new URL('../src/data/umas.json', import.meta.url)))
+const FACES = UMAS.outfits.filter((outfit) => outfit.groups.includes('uniform')).slice(0, 16).map((outfit) => outfit.id)
+const BG = '#0f1626'
+const CARD = '#172036'
+
+const mark = (x, y, size) => {
+  const step = SHOE_LENGTH / TIERS.length
+  const bands = TIERS.map((color, index) => `<path d="${SHOE}" stroke="${color}" stroke-dasharray="${step + 1} ${SHOE_LENGTH}" stroke-dashoffset="${-step * index}"/>`).join('')
+  const nails = NAILS.map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="10"/>`).join('')
+  return `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="40 40 432 432">
+    <g transform="translate(256 256) scale(1.2) translate(-256 -274)" fill="none">
+      <path d="${SHOE}" stroke="#173aa8" stroke-width="116"/>
+      <g stroke-width="92">${bands}</g>
+      <g fill="#ffffff">${nails}</g>
+    </g>
+  </svg>`
+}
+
+const mix = (color, amount, base) => {
+  const channels = (hex) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16))
+  const [a, b] = [channels(color), channels(base)]
+  return `rgb(${a.map((value, index) => Math.round(value * amount + b[index] * (1 - amount))).join(' ')})`
+}
+
+const TILE = 132
+const GAP = 12
+const tiles = await Promise.all(
+  FACES.map(async (id, index) => {
+    const png = await sharp(fileURLToPath(new URL(`umas/${id}.webp`, PUBLIC))).resize(TILE, TILE, { fit: 'contain', background: '#00000000' }).png().toBuffer()
+    const x = 30 + (index % 8) * (TILE + GAP)
+    const y = -36 + Math.floor(index / 8) * (TILE + GAP)
+    return `<rect x="${x}" y="${y}" width="${TILE}" height="${TILE}" rx="16" fill="${mix(TIERS[index % TIERS.length], 0.28, CARD)}"/>
+  <image x="${x}" y="${y}" width="${TILE}" height="${TILE}" href="data:image/png;base64,${png.toString('base64')}"/>`
+  }),
+)
+
 const og = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
   <defs>
-    <linearGradient id="turf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe8a8"/><stop offset="1" stop-color="#f3fbec"/></linearGradient>
-    <linearGradient id="bar" x1="0" x2="1"><stop offset="0" stop-color="#2a5dfa"/><stop offset="1" stop-color="#4caeff"/></linearGradient>
+    <linearGradient id="fade" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${BG}" stop-opacity="0"/><stop offset="1" stop-color="${BG}"/></linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.72" r="0.6"><stop offset="0" stop-color="#2a5dfa" stop-opacity="0.28"/><stop offset="1" stop-color="#2a5dfa" stop-opacity="0"/></radialGradient>
   </defs>
-  <rect width="1200" height="630" fill="url(#turf)"/>
-  <rect y="200" width="1200" height="200" fill="url(#bar)"/>
-  <text x="606" y="338" text-anchor="middle" font-family="${FONT}" font-size="150" font-weight="900" font-style="italic" fill="#ff79d0">Umatier</text>
-  <text x="600" y="332" text-anchor="middle" font-family="${FONT}" font-size="150" font-weight="900" font-style="italic" fill="#ffffff">Uma<tspan fill="#ffe45c">tier</tspan></text>
-  <text x="600" y="490" text-anchor="middle" font-family="${FONT}" font-size="44" font-weight="700" fill="#3b3f4c">Community tier lists for Umamusume</text>
+  <rect width="1200" height="630" fill="${BG}"/>
+  ${tiles.join('\n  ')}
+  <rect y="20" width="1200" height="230" fill="url(#fade)"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  ${mark(212, 300, 160)}
+  <text x="396" y="436" font-family="${FONT}" font-size="160" font-weight="900" font-style="italic" letter-spacing="-3" fill="#ffffff">Umatier</text>
+  <text x="600" y="552" text-anchor="middle" font-family="'Helvetica Neue'" font-stretch="condensed" font-size="46" font-weight="700" letter-spacing="2" fill="#8e9ab8">COMMUNITY TIER LISTS FOR UMAMUSUME</text>
 </svg>`
 
 await writeFile(new URL('icon.svg', PUBLIC), icon())
