@@ -32,7 +32,7 @@ let generation = 0
 let observer = null
 
 const typed = computed(() => query.value.trim())
-const heading = computed(() => (!typed.value ? 'Popular lists' : exact.value ? 'Lists' : 'Similar lists'))
+const heading = computed(() => (exact.value ? 'Lists' : 'Similar lists'))
 
 async function more() {
   if (loading.value || complete.value) return
@@ -111,7 +111,7 @@ function startCreating(title) {
       <AppButton :disabled="!online" @click="startCreating(typed)"><AppIcon name="plus" :size="16" />Create this list</AppButton>
     </section>
     <section v-if="!lists || lists.length" class="section">
-      <h2>{{ heading }}</h2>
+      <h2 v-if="typed">{{ heading }}</h2>
       <div v-if="lists" class="cards fade-in">
         <ListCard
           v-for="list in lists"
