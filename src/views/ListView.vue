@@ -8,12 +8,13 @@ import CountChip from '../components/CountChip.vue'
 import QuickRankBanner from '../components/QuickRankBanner.vue'
 import QuickRankSheet from '../components/QuickRankSheet.vue'
 import RankSheet from '../components/RankSheet.vue'
+import SearchField from '../components/SearchField.vue'
 import TierBoard from '../components/TierBoard.vue'
 import TitleCard from '../components/TitleCard.vue'
 import TrainerBadge from '../components/TrainerBadge.vue'
 import UmaPicker from '../components/UmaPicker.vue'
 import { api } from '../api.js'
-import { candidatesFor, groupsLabel } from '../catalog.js'
+import { candidatesFor, groupsLabel, labelOf } from '../catalog.js'
 import { ago, fullDate } from '../format.js'
 import { editPath, isSelf, listPath, rankingPath, trainersPath } from '../links.js'
 import { me } from '../me.js'
@@ -31,6 +32,7 @@ const trainer = ref(null)
 const pickerRank = ref('')
 const quickRanking = ref(false)
 const picked = ref('')
+const query = ref('')
 const leaving = ref(false)
 const error = ref('')
 
@@ -41,6 +43,11 @@ const ranked = computed(() => placed(myTiers.value ?? {}).length > 0)
 const profile = computed(() => (view.value === 'mine' ? me.profile : trainer.value?.profile))
 const personalTiers = computed(() => (view.value === 'mine' ? myTiers.value : trainer.value?.tiers) ?? emptyTiers())
 const shownTiers = computed(() => (view.value === 'community' ? communityTiers(scores.value) : { ...emptyTiers(), ...personalTiers.value }))
+const boardTiers = computed(() => {
+  const words = query.value.toLowerCase().trim()
+  if (!words) return shownTiers.value
+  return Object.fromEntries(Object.entries(shownTiers.value).map(([rank, ids]) => [rank, ids.filter((id) => labelOf(id).toLowerCase().includes(words))]))
+})
 const scoreOf = computed(() => (view.value === 'community' ? Object.fromEntries(scores.value.map(({ id, score }) => [id, score])) : null))
 const subtitle = computed(() => (view.value === 'trainer' ? `${groupsLabel(list.value)} · ranked ${ago(trainer.value?.updatedAt)}` : groupsLabel(list.value)))
 const candidates = computed(() => {
@@ -153,11 +160,12 @@ onBeforeUnmount(() => clearTimeout(statusTimer))
         <template #note>Created the {{ fullDate(list.createdAt) }}</template>
       </TitleCard>
       <QuickRankBanner v-if="editing && candidates.length" class="fade-in" :count="candidates.length" @start="quickRanking = true" />
+      <SearchField v-model="query" class="fade-in" placeholder="Filter umas" />
       <TierBoard
         :key="view"
         class="fade-in"
         :list="list"
-        :tiers="shownTiers"
+        :tiers="boardTiers"
         :scores="scoreOf"
         :editable="editing"
         @add="pickerRank = $event"
