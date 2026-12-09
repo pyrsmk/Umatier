@@ -21,27 +21,23 @@ const route = useRoute()
 const router = useRouter()
 const query = ref(route.query.q ?? '')
 const lists = ref(null)
-const exact = ref(null)
 const loading = ref(false)
 const complete = ref(false)
 const creating = ref(false)
-const draft = ref('')
 const end = ref(null)
 let timer = null
 let generation = 0
 let observer = null
 
 const typed = computed(() => query.value.trim())
-const heading = computed(() => (exact.value ? 'Lists' : 'Similar lists'))
 
 async function more() {
   if (loading.value || complete.value) return
   loading.value = true
   const current = generation
-  const data = await api.lists({ q: typed.value, offset: lists.value?.length ?? 0 }).catch(() => ({ lists: [], exact: null }))
+  const data = await api.lists({ q: typed.value, offset: lists.value?.length ?? 0 }).catch(() => ({ lists: [] }))
   if (current !== generation) return
   lists.value = [...(lists.value ?? []), ...data.lists]
-  exact.value = data.exact
   complete.value = data.lists.length < PAGE
   loading.value = false
   await nextTick()
@@ -52,7 +48,6 @@ async function more() {
 function restart() {
   generation += 1
   lists.value = null
-  exact.value = null
   loading.value = false
   complete.value = false
   more()
@@ -85,9 +80,8 @@ onBeforeUnmount(() => {
   observer?.disconnect()
 })
 
-function startCreating(title) {
+function startCreating() {
   if (!signedIn.value) return askSignIn(route.fullPath)
-  draft.value = title
   creating.value = true
 }
 </script>
@@ -102,16 +96,10 @@ function startCreating(title) {
         </div>
         <p class="muted">Pick a list, place the umas, and see where the community lands.</p>
       </div>
-      <AppButton class="new" :disabled="!online" @click="startCreating('')"><AppIcon name="plus" :size="16" />Create a new list</AppButton>
+      <AppButton class="new" :disabled="!online" @click="startCreating"><AppIcon name="plus" :size="16" />Create a new list</AppButton>
       <SearchField v-model="query" placeholder="Search a list…" autofocus />
     </div>
-    <section v-if="typed && lists && !exact" class="panel create fade-in">
-      <h2>No list called “{{ typed }}” yet</h2>
-      <p class="muted">List names are unique, and this one is free. Start it and everyone can rank it.</p>
-      <AppButton :disabled="!online" @click="startCreating(typed)"><AppIcon name="plus" :size="16" />Create this list</AppButton>
-    </section>
     <section v-if="!lists || lists.length" class="section">
-      <h2 v-if="typed">{{ heading }}</h2>
       <div v-if="lists" class="cards fade-in">
         <ListCard
           v-for="list in lists"
@@ -126,9 +114,9 @@ function startCreating(title) {
       </div>
       <AppSpinner v-if="!lists || loading" />
     </section>
-    <p v-if="!typed && lists && !lists.length" class="muted">No list yet. Search a name to start the very first one.</p>
+    <p v-if="!typed && lists && !lists.length" class="muted">No list yet. Create the very first one.</p>
     <div ref="end" />
-    <CreateListSheet :open="creating" :title="draft" @close="creating = false" @created="(list) => router.push(editPath(list))" />
+    <CreateListSheet :open="creating" @close="creating = false" @created="(list) => router.push(editPath(list))" />
   </main>
 </template>
 
@@ -159,15 +147,6 @@ function startCreating(title) {
 .new {
   align-self: center;
   margin: var(--s10) 0;
-}
-
-.create {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--s3);
-  border: 2px dashed var(--line);
-  text-align: center;
 }
 
 .section {

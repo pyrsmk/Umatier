@@ -18,7 +18,7 @@ Umatier est un créateur de tier lists communautaires pour Umamusume: Pretty Der
 
 1. Ouvrir l'app et parcourir les listes sans compte.
 2. Se connecter avec Google, puis choisir un nom de dresseur et un avatar.
-3. Chercher une liste ; si elle n'existe pas, la créer depuis la recherche.
+3. Chercher une liste, ou en créer une avec « Create a new list ».
 4. Son classement se modifie directement depuis sa page : toucher le « + » d'une catégorie (au survol de la ligne sur ordinateur) pour y ajouter des umas (un appui long en sélectionne plusieurs), et glisser une uma pour la déplacer. Chaque changement s'enregistre aussitôt.
 5. Pour aller plus vite, lancer « Quick rank » depuis le bandeau au-dessus des catégories : les touches 1 à 7 rangent l'uma affichée de SS à E, les flèches reviennent en arrière ou passent la suivante.
 6. Partager son classement avec le bouton lien.
