@@ -103,7 +103,7 @@ function startCreating(title) {
         <p class="muted">Pick a list, place the umas, and see where the community lands.</p>
       </div>
       <AppButton class="new" :disabled="!online" @click="startCreating('')"><AppIcon name="plus" :size="16" />Create a new list</AppButton>
-      <SearchField v-model="query" placeholder="Search or name a list…" autofocus />
+      <SearchField v-model="query" placeholder="Search a list…" autofocus />
     </div>
     <section v-if="typed && lists && !exact" class="panel create fade-in">
       <h2>No list called “{{ typed }}” yet</h2>
