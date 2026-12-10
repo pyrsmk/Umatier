@@ -57,7 +57,8 @@
   --text-hero: 56px;
 
   --bar-height: var(--s16);
-  --column: calc(var(--s24) * 10);
+  --column: calc(var(--s24) * 15);
+  --sheet: calc(var(--s24) * 10);
   --tile: calc(var(--s10) * 3);
   --tier-label: var(--s20);
 }

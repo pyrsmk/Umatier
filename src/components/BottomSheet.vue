@@ -45,7 +45,7 @@ const emit = defineEmits(['close'])
   flex-direction: column;
   gap: var(--s4);
   width: 100%;
-  max-width: var(--column);
+  max-width: var(--sheet);
   max-height: 88dvh;
   padding: var(--s3) var(--s4) var(--s5);
   border-radius: var(--radius) var(--radius) 0 0;
