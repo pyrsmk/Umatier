@@ -37,18 +37,19 @@ const placed = computed(() =>
       </span>
     </span>
     <span class="previews">
-      <UmaPortrait v-for="{ id, position } in placed" :id="id" :key="id" :class="position" size="var(--s16)" />
+      <UmaPortrait v-for="{ id, position } in placed" :id="id" :key="id" :class="position" size="var(--preview)" />
     </span>
   </RouterLink>
 </template>
 
 <style scoped>
 .card {
+  --preview: var(--s24);
   display: flex;
   gap: var(--s3);
   min-width: 0;
   overflow: hidden;
-  padding: var(--s2) 0 0 var(--s3);
+  padding: var(--s3) 0 0 var(--s4);
   border-radius: var(--radius-small);
   background: var(--card);
   color: var(--ink);
@@ -72,7 +73,7 @@ const placed = computed(() =>
   flex-direction: column;
   justify-content: center;
   gap: var(--s1);
-  padding-bottom: var(--s2);
+  padding-bottom: var(--s3);
 }
 
 .heading {
@@ -118,8 +119,8 @@ h3 {
   flex: none;
   position: relative;
   align-self: flex-end;
-  width: calc(var(--s16) * 2 + var(--s6));
-  height: var(--s16);
+  width: calc(var(--preview) * 2 + var(--s6));
+  height: var(--preview);
 }
 
 .previews > * {
@@ -147,8 +148,17 @@ h3 {
 }
 
 @media (max-width: 560px) {
+  .card {
+    --preview: var(--s16);
+    padding: var(--s2) 0 0 var(--s3);
+  }
+
+  .text {
+    padding-bottom: var(--s2);
+  }
+
   .previews {
-    width: calc(var(--s16) * 2);
+    width: calc(var(--preview) * 2);
   }
 }
 </style>
