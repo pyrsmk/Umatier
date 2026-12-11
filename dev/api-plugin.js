@@ -1,48 +1,10 @@
-import { readdirSync, statSync } from 'node:fs'
-import { join, relative } from 'node:path'
-
-function collect(dir, base = dir, out = []) {
-  for (const entry of readdirSync(dir)) {
-    if (entry.startsWith('_')) continue
-    const full = join(dir, entry)
-    if (statSync(full).isDirectory()) collect(full, base, out)
-    else if (entry.endsWith('.js')) out.push(relative(base, full))
-  }
-  return out
-}
-
-function toRoute(file) {
-  const parts = file.replace(/\.js$/, '').split('/')
-  if (parts.at(-1) === 'index') parts.pop()
-  return {
-    file,
-    segments: parts.map((part) => {
-      const dynamic = part.match(/^\[(.+)]$/)
-      return dynamic ? { param: dynamic[1] } : { literal: part }
-    }),
-  }
-}
-
-function match(routes, pathname) {
-  const parts = pathname.split('/').filter(Boolean)
-  for (const route of routes) {
-    if (route.segments.length !== parts.length) continue
-    const params = {}
-    const ok = route.segments.every((segment, i) =>
-      segment.literal !== undefined
-        ? segment.literal === parts[i]
-        : ((params[segment.param] = decodeURIComponent(parts[i])), true),
-    )
-    if (ok) return { route, params }
-  }
-  return null
-}
+import { match, routesIn } from '../server/router.js'
 
 export function apiPlugin({ dir = 'api' } = {}) {
   return {
     name: 'umatier-api',
     configureServer(server) {
-      let routes = collect(dir).map(toRoute)
+      let routes = routesIn(dir)
 
       server.middlewares.use(async (req, res, next) => {
         const url = new URL(req.url, 'http://localhost')
@@ -50,7 +12,7 @@ export function apiPlugin({ dir = 'api' } = {}) {
 
         let found = match(routes, url.pathname.slice(4))
         if (!found) {
-          routes = collect(dir).map(toRoute)
+          routes = routesIn(dir)
           found = match(routes, url.pathname.slice(4))
         }
         if (!found) {

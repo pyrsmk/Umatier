@@ -1,6 +1,9 @@
+import { readFile } from 'node:fs/promises'
 import { param } from './_lib/http.js'
 import { listByRef, profileByRef, profileRankings, rankingOf } from './_lib/rankings.js'
 import { slugOf } from './_lib/text.js'
+
+const INDEX = new URL('../dist/index.html', import.meta.url)
 
 const escape = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const plural = (count, word) => `${count.toLocaleString('en-US')} ${word}${count === 1 ? '' : 's'}`
@@ -60,14 +63,14 @@ function tags({ title, description, path }, origin) {
 
 export default async function share(req, res) {
   const origin = `${req.headers['x-forwarded-proto'] ?? 'https'}://${req.headers.host}`
-  const html = await (await fetch(`${origin}/index.html`)).text()
+  const html = await readFile(INDEX, 'utf8')
   const meta = await describe(param(req, 'list'), param(req, 'user')).catch((err) => {
     console.error('[share]', err)
     return null
   })
   res.statusCode = 200
   res.setHeader('Content-Type', 'text/html; charset=utf-8')
-  res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=300')
+  res.setHeader('Cache-Control', 'no-cache')
   const generic = /\s*<meta (?:name="description"|property="og:[^"]*"|name="twitter:[^"]*")[^>]*>/g
   res.end(meta ? html.replace(generic, '').replace(/<title>[^<]*<\/title>/, tags(meta, origin)) : html)
 }

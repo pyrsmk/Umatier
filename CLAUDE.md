@@ -30,7 +30,7 @@ Commandes : voir [DEVELOPMENT.md](DEVELOPMENT.md). La synchro du catalogue passe
 - L'unicité des noms de liste repose sur `title_key` (minuscules, sans accents ni ponctuation), calculé par `shared/text.js`. Les adresses utilisent ce même calcul (`slugOf`) : `/l/<liste>` et `/l/<liste>/u/<trainer>`, où le trainer est son nom en minuscules. L'API accepte aussi l'identifiant à la place du nom, pour les anciens liens.
 - La connexion n'utilise pas le SDK de Neon, trop lourd : `src/auth.js` appelle directement les routes Better Auth de Neon Auth (`/sign-in/social`, `/get-session`, `/sign-out`). Au retour de Google, `get-session` reçoit le paramètre `neon_auth_session_verifier` de l'URL ; le jeton de l'API arrive dans l'en-tête `set-auth-jwt`. Ce protocole n'est pas documenté par Neon : si la connexion casse, comparer avec le code de `@neondatabase/auth`.
 - Le client ne peut rien importer depuis `api/` : en dev, toute requête `/api/…` part vers les fonctions serverless. Le code commun vit dans `shared/`.
-- Les réécritures `/l/…` et `/u/…` vers `api/share.js` n'existent que sur Vercel ; en local, l'app sert ces routes sans métadonnées de partage.
+- En production, `server/index.js` sert `api/` et passe `/l/…` et `/u/…` à `api/share.js`, qui lit `dist/index.html` : il faut donc un build avant de le lancer. Vite (`npm run dev`) ne sert que `api/`, via le même routage (`server/router.js`) ; en local, l'app sert `/l/…` et `/u/…` sans métadonnées de partage.
 - L'app n'a plus de service worker. `public/sw.js` reste publié pour désinstaller l'ancien et vider ses caches sur les appareils déjà passés sur l'app : ne pas le supprimer.
 
 ## Tester l'API sans compte Neon

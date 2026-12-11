@@ -33,6 +33,7 @@
 | --- | --- |
 | `npm run dev` | app + API sur http://localhost:5173 |
 | `npm run build` | build de production dans `dist/` |
+| `npm start` | serveur de production de l'API et des pages de partage (`server/index.js`, port `PORT`, 3000 par défaut), après un build |
 | `npm test` | tests unitaires (`node --test`) |
 | `npm run sync` | synchro des personnages, tenues et visuels (`-- --force` pour retélécharger les images) |
 | `npm run icons` | régénère les icônes et l'image de partage dans `public/` |
