@@ -67,7 +67,7 @@ export default async function share(req, res) {
   })
   res.statusCode = 200
   res.setHeader('Content-Type', 'text/html; charset=utf-8')
-  res.setHeader('Cache-Control', 'public, max-age=300')
+  res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=300')
   const generic = /\s*<meta (?:name="description"|property="og:[^"]*"|name="twitter:[^"]*")[^>]*>/g
   res.end(meta ? html.replace(generic, '').replace(/<title>[^<]*<\/title>/, tags(meta, origin)) : html)
 }

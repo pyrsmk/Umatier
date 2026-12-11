@@ -1,4 +1,5 @@
 import data from './data/umas.json'
+import versions from 'virtual:uma-versions'
 import { spread } from '../shared/spread.js'
 
 const characters = new Map(data.characters.map((character) => [character.id, character]))
@@ -17,9 +18,11 @@ const groupLabels = new Map(data.groups.map((group) => [group.id, group.label]))
 
 export const groupsLabel = (list) => [...list.groups.map((id) => groupLabels.get(id) ?? id), ...(list.others ? ['Others'] : [])].join(' · ')
 
-export const imageOf = (id) => `/umas/${id}.webp`
+const versioned = (path) => `/umas/${path}.webp?v=${versions[path]}`
 
-export const faceOf = (id) => `/umas/faces/${id}.webp`
+export const imageOf = (id) => versioned(id)
+
+export const faceOf = (id) => versioned(`faces/${id}`)
 
 export function nameOf(id) {
   const outfit = outfits.get(id)
