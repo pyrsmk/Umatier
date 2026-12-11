@@ -46,3 +46,7 @@ export async function body(req) {
 export function param(req, name) {
   return req.query?.[name] ?? new URL(req.url, 'http://x').searchParams.get(name)
 }
+
+export function originOf(req) {
+  return `${req.headers['x-forwarded-proto'] ?? 'https'}://${req.headers.host}`
+}

@@ -2,12 +2,14 @@ import { createServer } from 'node:http'
 import { fileURLToPath } from 'node:url'
 import share from '../api/share.js'
 import { match, routesIn } from './router.js'
+import sitemap from './sitemap.js'
 
 const API = new URL('../api/', import.meta.url)
 const PAGES = [
-  { segments: [{ literal: 'l' }, { param: 'list' }, { literal: 'u' }, { param: 'user' }] },
-  { segments: [{ literal: 'l' }, { param: 'list' }] },
-  { segments: [{ literal: 'u' }, { param: 'user' }] },
+  { segments: [{ literal: 'l' }, { param: 'list' }, { literal: 'u' }, { param: 'user' }], handle: share },
+  { segments: [{ literal: 'l' }, { param: 'list' }], handle: share },
+  { segments: [{ literal: 'u' }, { param: 'user' }], handle: share },
+  { segments: [{ literal: 'sitemap.xml' }], handle: sitemap },
 ]
 
 const routes = routesIn(fileURLToPath(API))
@@ -38,7 +40,7 @@ async function serve(req, res) {
   const page = match(PAGES, url.pathname)
   if (!page) return notFound(res, url.pathname)
   req.query = { ...query, ...page.params }
-  return share(req, res)
+  return page.route.handle(req, res)
 }
 
 const server = createServer((req, res) =>

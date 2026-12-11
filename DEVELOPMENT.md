@@ -50,7 +50,7 @@ Les tâches courantes passent par [Run](https://github.com/pyrsmk/run) (`Runfile
 
 Umatier tourne sur le droplet DigitalOcean **hadès**, sous l'utilisateur `www-data` :
 
-- **Nginx** (`/etc/nginx/sites-available/umatier.animi.st`) sert `dist/`, avec un cache immuable pour `/assets/` et `/umas/` et `no-cache` pour le reste, et transmet `/api/`, `/l/` et `/u/` à l'API ;
+- **Nginx** (`/etc/nginx/sites-available/umatier.animi.st`) sert `dist/`, avec un cache immuable pour `/assets/` et `/umas/` et `no-cache` pour le reste, et transmet `/api/`, `/l/`, `/u/` et `/sitemap.xml` à l'API ;
 - l'**API** (`server/index.js`) est le service systemd `umatier`, sur le port 3000, configuré par `/etc/umatier.env` (mêmes variables que `.env`) ;
 - **Postgres 18** héberge la base `umatier`, à laquelle `www-data` se connecte sans mot de passe par le socket local ;
 - le code est dans `/var/lib/www-data/umatier`.

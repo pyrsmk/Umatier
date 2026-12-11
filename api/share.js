@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { param } from './_lib/http.js'
+import { originOf, param } from './_lib/http.js'
 import { listByRef, profileByRef, profileRankings, rankingOf } from './_lib/rankings.js'
 import { slugOf } from './_lib/text.js'
 
@@ -62,7 +62,7 @@ function tags({ title, description, path }, origin) {
 }
 
 export default async function share(req, res) {
-  const origin = `${req.headers['x-forwarded-proto'] ?? 'https'}://${req.headers.host}`
+  const origin = originOf(req)
   const html = await readFile(INDEX, 'utf8')
   const meta = await describe(param(req, 'list'), param(req, 'user')).catch((err) => {
     console.error('[share]', err)
