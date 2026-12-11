@@ -3,7 +3,7 @@
 ## Stack
 
 - **Vue 3** + **Vite** pour l'app, **vue-router**.
-- **Fonctions Vercel** (`api/`) en Node 24, servies en local par un plugin Vite (`dev/api-plugin.js`).
+- **API** en Node 24 (`api/`, une route par fichier), servie en production par `server/index.js` et en local par un plugin Vite (`dev/api-plugin.js`).
 - **Postgres** chez **Neon**, schéma appliqué automatiquement au premier appel.
 - **Better Auth** pour la connexion Google, servi par l'API sous `/api/auth` ; l'API vérifie les jetons JWT qu'il émet.
 - **sharp** pour les images (synchro des umas, icônes).
@@ -31,21 +31,31 @@
 
 ## Commandes
 
+Les tâches courantes passent par [Run](https://github.com/pyrsmk/run) (`Runfile.rb`) ; `run` seul les liste.
+
 | Commande | Rôle |
 | --- | --- |
-| `npm run dev` | app + API sur http://localhost:5173 |
-| `npm run build` | build de production dans `dist/` |
+| `run dev` | app + API sur http://localhost:5173 |
+| `run build` | build de production dans `dist/` |
+| `run test` | tests unitaires (`node --test`) |
+| `run sync` | synchro des personnages, tenues et visuels (`run sync force` pour retélécharger les images) |
+| `run icons` | régénère les icônes et l'image de partage dans `public/` |
+| `run deploy` | déploie sur hadès |
+| `run status` | état de l'API, de Postgres et de Nginx sur hadès |
+| `run logs` | suit les logs de l'API sur hadès |
 | `npm start` | serveur de production de l'API et des pages de partage (`server/index.js`, port `PORT`, 3000 par défaut), après un build |
-| `npm test` | tests unitaires (`node --test`) |
-| `npm run sync` | synchro des personnages, tenues et visuels (`-- --force` pour retélécharger les images) |
-| `npm run icons` | régénère les icônes et l'image de partage dans `public/` |
 | `npm run db:init` | applique le schéma sur `DATABASE_URL` |
 
-## Déploiement Vercel
+## Production
 
-1. Importer le dépôt dans Vercel (framework Vite, détecté via `vercel.json`).
-2. Ajouter l'intégration Neon ou renseigner `DATABASE_URL`, puis `NEON_AUTH_BASE_URL` et `VITE_NEON_AUTH_URL`.
-3. Déployer. Les liens `/l/…` passent par `api/share.js`, qui ajoute les métadonnées de partage (titre, description, image) avant de servir l'app.
+Umatier tourne sur le droplet DigitalOcean **hadès**, sous l'utilisateur `www-data` :
+
+- **Nginx** (`/etc/nginx/sites-available/umatier.animi.st`) sert `dist/`, avec un cache immuable pour `/assets/` et `/umas/` et `no-cache` pour le reste, et transmet `/api/`, `/l/` et `/u/` à l'API ;
+- l'**API** (`server/index.js`) est le service systemd `umatier`, sur le port 3000, configuré par `/etc/umatier.env` (mêmes variables que `.env`) ;
+- **Postgres 18** héberge la base `umatier`, à laquelle `www-data` se connecte sans mot de passe par le socket local ;
+- le code est dans `/var/lib/www-data/umatier`.
+
+`run deploy` construit l'app, envoie l'API et `dist/` par rsync, installe les dépendances, applique le schéma et redémarre l'API. Les liens `/l/…` et `/u/…` passent par `api/share.js`, qui ajoute les métadonnées de partage (titre, description, image) avant de servir l'app.
 
 ## API
 

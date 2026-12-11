@@ -1,6 +1,6 @@
 # Umatier
 
-Commandes : voir [DEVELOPMENT.md](DEVELOPMENT.md). La synchro du catalogue passe par la skill `sync-umas`.
+Commandes : voir [DEVELOPMENT.md](DEVELOPMENT.md) ; le déploiement (`run deploy`) touche hadès, la production. La synchro du catalogue passe par la skill `sync-umas`.
 
 ## Conventions
 
