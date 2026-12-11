@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { fileURLToPath } from 'node:url'
 import share from '../api/share.js'
@@ -5,9 +6,12 @@ import { match, routesIn } from './router.js'
 import sitemap from './sitemap.js'
 
 const API = new URL('../api/', import.meta.url)
+const INDEX = new URL('../dist/index.html', import.meta.url)
 const PAGES = [
   { segments: [{ literal: 'l' }, { param: 'list' }, { literal: 'u' }, { param: 'user' }], handle: share },
   { segments: [{ literal: 'l' }, { param: 'list' }], handle: share },
+  { segments: [{ literal: 'l' }, { param: 'list' }, { literal: 'trainers' }], handle: share },
+  { segments: [{ literal: 'l' }, { param: 'list' }, { literal: 'edit' }], handle: share },
   { segments: [{ literal: 'u' }, { param: 'user' }], handle: share },
   { segments: [{ literal: 'sitemap.xml' }], handle: sitemap },
 ]
@@ -18,6 +22,13 @@ const handlers = new Map()
 async function handlerOf(file) {
   if (!handlers.has(file)) handlers.set(file, (await import(new URL(file, API))).default)
   return handlers.get(file)
+}
+
+async function missingPage(res) {
+  res.statusCode = 404
+  res.setHeader('Content-Type', 'text/html; charset=utf-8')
+  res.setHeader('Cache-Control', 'no-cache')
+  res.end(await readFile(INDEX))
 }
 
 function notFound(res, pathname) {
@@ -38,7 +49,7 @@ async function serve(req, res) {
   }
 
   const page = match(PAGES, url.pathname)
-  if (!page) return notFound(res, url.pathname)
+  if (!page) return missingPage(res)
   req.query = { ...query, ...page.params }
   return page.route.handle(req, res)
 }

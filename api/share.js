@@ -23,16 +23,16 @@ async function describe(listRef, userRef) {
   if (!listRef) return describeProfile(userRef)
   const list = await listByRef(listRef)
   if (!list) return null
-  if (!userRef) {
-    return {
-      title: `${list.title} · Umatier`,
-      description: `${plural(list.trainers, 'trainer')} ranked this list. See the community tier list on Umatier.`,
-      path: `/l/${slugOf(list.title)}`,
-    }
+  const community = {
+    title: `${list.title} · Umatier`,
+    description: `${plural(list.trainers, 'trainer')} ranked this list. See the community tier list on Umatier.`,
+    path: `/l/${slugOf(list.title)}`,
   }
+  if (!userRef) return community
   const profile = await profileByRef(userRef)
-  const ranking = profile ? await rankingOf(list.id, profile.id) : null
-  if (!ranking) return null
+  if (!profile) return null
+  const ranking = await rankingOf(list.id, profile.id)
+  if (!ranking) return community
   const placed = Object.values(ranking.tiers).flat().length
   return {
     title: `${profile.name}’s ranking · ${list.title}`,
@@ -66,9 +66,9 @@ export default async function share(req, res) {
   const html = await readFile(INDEX, 'utf8')
   const meta = await describe(param(req, 'list'), param(req, 'user')).catch((err) => {
     console.error('[share]', err)
-    return null
+    return undefined
   })
-  res.statusCode = 200
+  res.statusCode = meta === null ? 404 : 200
   res.setHeader('Content-Type', 'text/html; charset=utf-8')
   res.setHeader('Cache-Control', 'no-cache')
   const generic = /\s*<meta (?:name="description"|property="og:[^"]*"|name="twitter:[^"]*")[^>]*>/g

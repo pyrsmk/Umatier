@@ -32,6 +32,7 @@ Commandes : voir [DEVELOPMENT.md](DEVELOPMENT.md) ; le déploiement (`run deploy
 - Les tables de Better Auth (`user`, `session`, `account`, `verification`, `jwks`) sont dans `schema.sql` ; les identifiants des utilisateurs sont des UUID, repris de Neon Auth, et `profiles.user_id` les contient.
 - Le client ne peut rien importer depuis `api/` : en dev, toute requête `/api/…` part vers les fonctions serverless. Le code commun vit dans `shared/`.
 - En production, `server/index.js` sert `api/` et passe `/l/…` et `/u/…` à `api/share.js`, qui lit `dist/index.html` : il faut donc un build avant de le lancer. Vite (`npm run dev`) ne sert que `api/`, via le même routage (`server/router.js`) ; en local, l'app sert `/l/…` et `/u/…` sans métadonnées de partage.
+- Une adresse inconnue renvoie l'app avec un code 404. En production, Nginx ne sert `index.html` en 200 que pour `/` et `/setup`, et `server/index.js` décide pour `/l/…` et `/u/…` (404 si la liste ou le trainer n'existe pas) : une nouvelle route de l'app doit être ajoutée à l'un ou à l'autre.
 - L'app n'a plus de service worker. `public/sw.js` reste publié pour désinstaller l'ancien et vider ses caches sur les appareils déjà passés sur l'app : ne pas le supprimer.
 
 ## Tester l'API sans compte Google
