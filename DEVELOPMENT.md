@@ -5,7 +5,7 @@
 - **Vue 3** + **Vite** pour l'app, **vue-router**.
 - **Fonctions Vercel** (`api/`) en Node 24, servies en local par un plugin Vite (`dev/api-plugin.js`).
 - **Postgres** chez **Neon**, schéma appliqué automatiquement au premier appel.
-- **Neon Auth** (Better Auth managé) pour la connexion Google ; le serveur vérifie les jetons contre le JWKS de Neon.
+- **Better Auth** pour la connexion Google, servi par l'API sous `/api/auth` ; l'API vérifie les jetons JWT qu'il émet.
 - **sharp** pour les images (synchro des umas, icônes).
 
 ## Installation
@@ -17,10 +17,12 @@
    cp .env.example .env
    ```
 
-2. Créer un projet Neon et activer **Auth** dans la console. Dans l'onglet Auth, activer le fournisseur **Google** et ajouter les domaines autorisés (`http://localhost:5173` et le domaine de production).
+2. Dans Google Cloud, créer un client OAuth « Application Web » avec les URI de redirection `http://localhost:5173/api/auth/callback/google` et `https://umatier.animi.st/api/auth/callback/google`.
 3. Renseigner `.env` :
-   - `DATABASE_URL` : chaîne de connexion Neon (ou un Postgres local) ;
-   - `NEON_AUTH_BASE_URL` et `VITE_NEON_AUTH_URL` : l'URL d'Auth affichée par Neon, la même des deux côtés.
+   - `DATABASE_URL` : chaîne de connexion Postgres ;
+   - `BETTER_AUTH_URL` : adresse de l'app (`http://localhost:5173` en local) ;
+   - `BETTER_AUTH_SECRET` : secret aléatoire (`openssl rand -base64 32`) ;
+   - `GOOGLE_CLIENT_ID` et `GOOGLE_CLIENT_SECRET` : identifiants du client OAuth.
 4. Appliquer le schéma (facultatif, l'API le fait au premier appel) :
 
    ```sh

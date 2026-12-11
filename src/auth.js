@@ -1,11 +1,11 @@
 import { computed, ref } from 'vue'
 
-export const url = import.meta.env.VITE_NEON_AUTH_URL
+const url = '/api/auth'
 const KEY = 'umatier:session'
-const VERIFIER = 'neon_auth_session_verifier'
+const RETURN = 'signed_in'
 const MARGIN = 30_000
 
-export const returningFromSignIn = new URL(window.location.href).searchParams.has(VERIFIER)
+export const returningFromSignIn = new URL(window.location.href).searchParams.has(RETURN)
 
 let cached = JSON.parse(localStorage.getItem(KEY) ?? 'null')
 let inFlight = null
@@ -33,8 +33,8 @@ function remember(next) {
 
 function cleanUrl() {
   const here = new URL(window.location.href)
-  if (!here.searchParams.has(VERIFIER)) return
-  here.searchParams.delete(VERIFIER)
+  if (!here.searchParams.has(RETURN)) return
+  here.searchParams.delete(RETURN)
   window.history.replaceState({}, '', here.pathname + here.search + here.hash)
 }
 
@@ -43,7 +43,6 @@ const json = (payload) => ({ method: 'POST', body: JSON.stringify(payload) })
 async function call(path, options = {}) {
   const res = await fetch(`${url}${path}`, {
     ...options,
-    credentials: 'include',
     headers: options.body ? { 'Content-Type': 'application/json' } : undefined,
   })
   const data = await res.json().catch(() => null)
@@ -52,8 +51,7 @@ async function call(path, options = {}) {
 }
 
 async function load() {
-  const verifier = new URL(window.location.href).searchParams.get(VERIFIER)
-  const { data, res } = await call(`/get-session${verifier ? `?${new URLSearchParams({ [VERIFIER]: verifier })}` : ''}`)
+  const { data, res } = await call('/get-session')
   const token = res.headers.get('set-auth-jwt')
   remember(data?.user && token ? { token, user: data.user, expiresAt: expiryOf(token) } : null)
   cleanUrl()
@@ -61,7 +59,6 @@ async function load() {
 }
 
 export function refreshSession() {
-  if (!url) return Promise.resolve(null)
   inFlight ??= load()
     .catch(() => remember(null))
     .finally(() => (inFlight = null))
@@ -75,11 +72,14 @@ export async function accessToken() {
 }
 
 export async function signInWithGoogle(next = '/') {
-  const { data } = await call('/sign-in/social', json({ provider: 'google', callbackURL: `${window.location.origin}${next}` }))
+  const back = new URL(next, window.location.origin)
+  const errorCallbackURL = back.href
+  back.searchParams.set(RETURN, '')
+  const { data } = await call('/sign-in/social', json({ provider: 'google', callbackURL: back.href, errorCallbackURL }))
   window.location.href = data.url
 }
 
 export async function signOut() {
-  if (url) await call('/sign-out', json({})).catch(() => null)
+  await call('/sign-out', json({})).catch(() => null)
   remember(null)
 }

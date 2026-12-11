@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import AppLogo from './AppLogo.vue'
 import BottomSheet from './BottomSheet.vue'
 import UmaPortrait from './UmaPortrait.vue'
-import { signInWithGoogle, url } from '../auth.js'
+import { signInWithGoogle } from '../auth.js'
 import { idsIn } from '../catalog.js'
 import { signInNext } from '../signin.js'
 import { RANKS } from '../tiers.js'
@@ -18,7 +18,6 @@ function close() {
 
 async function google() {
   error.value = ''
-  if (!url) return (error.value = 'Sign-in is not configured on this server.')
   try {
     await signInWithGoogle(signInNext.value ?? '/')
   } catch (err) {

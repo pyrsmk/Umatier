@@ -17,6 +17,8 @@ function toRoute(file) {
   return {
     file,
     segments: parts.map((part) => {
+      const rest = part.match(/^\[\.\.\.(.+)]$/)
+      if (rest) return { rest: rest[1] }
       const dynamic = part.match(/^\[(.+)]$/)
       return dynamic ? { param: dynamic[1] } : { literal: part }
     }),
@@ -30,13 +32,15 @@ export function routesIn(dir) {
 export function match(routes, pathname) {
   const parts = pathname.split('/').filter(Boolean)
   for (const route of routes) {
-    if (route.segments.length !== parts.length) continue
+    const rest = route.segments.at(-1)?.rest
+    if (rest ? parts.length < route.segments.length : route.segments.length !== parts.length) continue
     const params = {}
-    const ok = route.segments.every((segment, i) =>
-      segment.literal !== undefined
-        ? segment.literal === parts[i]
-        : ((params[segment.param] = decodeURIComponent(parts[i])), true),
-    )
+    const ok = route.segments.every((segment, i) => {
+      if (segment.literal !== undefined) return segment.literal === parts[i]
+      if (segment.rest) params[segment.rest] = parts.slice(i).map(decodeURIComponent).join('/')
+      else params[segment.param] = decodeURIComponent(parts[i])
+      return true
+    })
     if (ok) return { route, params }
   }
   return null

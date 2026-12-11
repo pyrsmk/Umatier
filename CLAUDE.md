@@ -13,7 +13,7 @@ Commandes : voir [DEVELOPMENT.md](DEVELOPMENT.md). La synchro du catalogue passe
 - Un appel par bloc affiché, jamais un appel par petit élément : page de garde `/api/lists?q=<recherche>&offset=<n>` (par popularité, ou par proximité avec la recherche ; 50 listes par page en défilement infini) ; page de liste `/api/lists/<liste>?user=<trainer>` (communauté, mon classement et celui du trainer affiché) ; profil `/api/profiles/<trainer>` puis ses listes `/api/profiles/<trainer>/rankings` ; trainers `/api/lists/<liste>/trainers`. La vue communautaire et les classements personnels sont la même page (`ListView`) : passer de l'une à l'autre ne recharge rien.
 - Toute requête passe par `src/api.js`, qui alimente la barre de chargement du haut (`LoadingBar`) ; un bloc en attente de ses données affiche `AppSpinner`.
 - Un classement s'enregistre à chaque mouvement d'uma (`PATCH /api/lists/<liste>/ranking` avec `{ ids, rank, before }`, `rank` nul pour retirer) : pas de bouton d'enregistrement. `src/outbox.js` met les mouvements en file, les garde tant que le serveur ne les a pas acceptés (hors ligne ou en erreur) et prévient au retour du réseau.
-- Le profil n'est chargé (`/api/me`) qu'au démarrage de l'app, sans bloquer l'affichage. La session est gardée en cache (`umatier:session`) : on ne la redemande à Neon qu'au retour d'une connexion Google, à l'expiration du jeton ou sur une réponse 401.
+- Le profil n'est chargé (`/api/me`) qu'au démarrage de l'app, sans bloquer l'affichage. La session est gardée en cache (`umatier:session`) : on ne la redemande à Better Auth qu'au retour d'une connexion Google, à l'expiration du jeton ou sur une réponse 401.
 
 ## Données
 
@@ -28,11 +28,12 @@ Commandes : voir [DEVELOPMENT.md](DEVELOPMENT.md). La synchro du catalogue passe
 
 - Une liste n'appartient à personne : sa création insère aussi un classement vide pour son créateur, et un trigger supprime la liste quand son dernier classement disparaît.
 - L'unicité des noms de liste repose sur `title_key` (minuscules, sans accents ni ponctuation), calculé par `shared/text.js`. Les adresses utilisent ce même calcul (`slugOf`) : `/l/<liste>` et `/l/<liste>/u/<trainer>`, où le trainer est son nom en minuscules. L'API accepte aussi l'identifiant à la place du nom, pour les anciens liens.
-- La connexion n'utilise pas le SDK de Neon, trop lourd : `src/auth.js` appelle directement les routes Better Auth de Neon Auth (`/sign-in/social`, `/get-session`, `/sign-out`). Au retour de Google, `get-session` reçoit le paramètre `neon_auth_session_verifier` de l'URL ; le jeton de l'API arrive dans l'en-tête `set-auth-jwt`. Ce protocole n'est pas documenté par Neon : si la connexion casse, comparer avec le code de `@neondatabase/auth`.
+- La connexion est servie par Better Auth sous `/api/auth/…` (`api/auth/[...path].js`), sans son SDK client : `src/auth.js` appelle directement `/sign-in/social`, `/get-session` et `/sign-out`. La session vit dans un cookie ; l'API, elle, n'accepte que le jeton JWT que `get-session` renvoie dans l'en-tête `set-auth-jwt` (plugin `jwt`), envoyé en `Authorization: Bearer`. Le retour de Google porte le paramètre `signed_in`, qui déclenche la récupération de la session.
+- Les tables de Better Auth (`user`, `session`, `account`, `verification`, `jwks`) sont dans `schema.sql` ; les identifiants des utilisateurs sont des UUID, repris de Neon Auth, et `profiles.user_id` les contient.
 - Le client ne peut rien importer depuis `api/` : en dev, toute requête `/api/…` part vers les fonctions serverless. Le code commun vit dans `shared/`.
 - En production, `server/index.js` sert `api/` et passe `/l/…` et `/u/…` à `api/share.js`, qui lit `dist/index.html` : il faut donc un build avant de le lancer. Vite (`npm run dev`) ne sert que `api/`, via le même routage (`server/router.js`) ; en local, l'app sert `/l/…` et `/u/…` sans métadonnées de partage.
 - L'app n'a plus de service worker. `public/sw.js` reste publié pour désinstaller l'ancien et vider ses caches sur les appareils déjà passés sur l'app : ne pas le supprimer.
 
-## Tester l'API sans compte Neon
+## Tester l'API sans compte Google
 
-Pointer `NEON_AUTH_BASE_URL` vers un petit serveur local qui publie un JWKS sous `/.well-known/jwks.json`, et signer des jetons EdDSA avec `jose` (`iss` = origine du serveur, `sub` = identifiant utilisateur). Un Postgres local jetable suffit pour `DATABASE_URL`.
+Lancer `npm start` sur un Postgres local jetable, avec un `BETTER_AUTH_SECRET` quelconque et des identifiants Google factices. Pour obtenir une session, un script à part crée un compte avec la même base et le même secret, mais avec `emailAndPassword` activé (`auth.api.signUpEmail(…, asResponse: true)`) ; son cookie, passé à `/api/auth/get-session`, renvoie le jeton de l'API dans `set-auth-jwt`.
