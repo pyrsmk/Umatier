@@ -11,12 +11,7 @@ export function db() {
   if (!pool) {
     const found = URL_VARS.find((name) => process.env[name])
     if (!found) throw new Error(`No database URL found, looked for: ${URL_VARS.join(', ')}`)
-    const connectionString = process.env[found]
-    pool = new pg.Pool({
-      connectionString,
-      max: 3,
-      ssl: connectionString.includes('localhost') ? false : { rejectUnauthorized: false },
-    })
+    pool = new pg.Pool({ connectionString: process.env[found], max: 10 })
   }
   return pool
 }
