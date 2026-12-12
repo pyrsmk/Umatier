@@ -3,17 +3,18 @@ import assert from 'node:assert/strict'
 import { communityTiers, moveItems, rankOfScore } from '../src/tiers.js'
 
 test('an average lands in the nearest tier', () => {
-  assert.equal(rankOfScore(7), 'SS')
-  assert.equal(rankOfScore(6.5), 'SS')
-  assert.equal(rankOfScore(6.49), 'S')
+  assert.equal(rankOfScore(10), 'SS')
+  assert.equal(rankOfScore(9.3), 'SS')
+  assert.equal(rankOfScore(9.2), 'S')
+  assert.equal(rankOfScore(7), 'A')
   assert.equal(rankOfScore(1.4), 'E')
 })
 
 test('community scores are spread across tiers in score order', () => {
   const tiers = communityTiers([
-    { id: 'a', score: 6.8 },
-    { id: 'b', score: 6.6 },
-    { id: 'c', score: 3.1 },
+    { id: 'a', score: 9.8 },
+    { id: 'b', score: 9.5 },
+    { id: 'c', score: 4.2 },
   ])
   assert.deepEqual(tiers.SS, ['a', 'b'])
   assert.deepEqual(tiers.C, ['c'])
