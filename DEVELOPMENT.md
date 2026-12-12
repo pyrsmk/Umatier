@@ -4,7 +4,7 @@
 
 - **Vue 3** + **Vite** pour l'app, **vue-router**.
 - **API** en Node 24 (`api/`, une route par fichier), servie en production par `server/index.js` et en local par un plugin Vite (`dev/api-plugin.js`).
-- **Postgres** chez **Neon**, schéma appliqué automatiquement au premier appel.
+- **Postgres**, schéma appliqué automatiquement au premier appel.
 - **Better Auth** pour la connexion Google, servi par l'API sous `/api/auth` ; l'API vérifie les jetons JWT qu'il émet.
 - **sharp** pour les images (synchro des umas, icônes).
 
