@@ -1,4 +1,5 @@
-import { mkdir, readdir, rm, writeFile, access } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import { access, mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import sharp from 'sharp'
 import { spread } from '../shared/spread.js'
 
@@ -8,13 +9,15 @@ const GLOBAL_LIST = 'https://en-portal.g.kuroco.app/rcms-api/4/characters'
 const GAMETORA_DATA = 'https://gametora.com/data'
 const GAMETORA_MEDIA = 'https://media.gametora.com/umamusume/characters'
 
-const IMAGE_DIR = new URL('../public/umas/', import.meta.url)
+const DATA_DIR = new URL('../data/', import.meta.url)
+const IMAGE_DIR = new URL('umas/', DATA_DIR)
 const FACE_DIR = new URL('faces/', IMAGE_DIR)
 const IMAGE_SIZE = 256
 const FACE_SIZE = 128
 const FACE_GROUPS = ['uniform', 'racing', 'alt']
 const CROP_MIN_PIXELS = 3
-const DATA_FILE = new URL('../src/data/umas.json', import.meta.url)
+const DATA_FILE = new URL('umas.json', DATA_DIR)
+const MIN_KEPT = 0.9
 const FORCE = process.argv.includes('--force')
 
 const BASE_GROUPS = [
@@ -112,6 +115,16 @@ function preferGlobal(members) {
   return global.length >= 3 ? global : members
 }
 
+async function previousCount() {
+  try {
+    return JSON.parse(await readFile(DATA_FILE)).outfits.length
+  } catch {
+    return 0
+  }
+}
+
+const fingerprint = async (file) => createHash('sha1').update(await readFile(file)).digest('hex').slice(0, 8)
+
 async function inBatches(items, size, work) {
   const results = []
   for (let i = 0; i < items.length; i += size) {
@@ -208,6 +221,10 @@ const saved = await inBatches(images, 6, async ({ id, sources, face }) => {
 })
 
 const kept = outfits.filter((outfit) => saved.includes(outfit.id))
+const before = await previousCount()
+if (kept.length < before * MIN_KEPT) {
+  throw new Error(`Only ${kept.length} outfits found, against ${before} before: the sources look broken, the catalog is left as it was.`)
+}
 const keptIds = new Set(kept.map((o) => o.id))
 await inBatches(kept, 12, async (outfit) => (outfit.crop = await cropOf(outfit.id)))
 for (const dir of [IMAGE_DIR, FACE_DIR]) {
@@ -223,8 +240,17 @@ const groups = [...BASE_GROUPS, ...themes.map((theme) => ({ id: theme, label: la
 })
 const others = preferGlobal(kept.filter((o) => o.id.endsWith('-other') && o.crop === 'none')).slice(0, 3).map((o) => o.id)
 
-await mkdir(new URL('.', DATA_FILE), { recursive: true })
-await writeFile(DATA_FILE, `${JSON.stringify({ groups, others, characters, outfits: kept })}\n`)
+const versions = {}
+for (const dir of [IMAGE_DIR, FACE_DIR]) {
+  const prefix = dir === FACE_DIR ? 'faces/' : ''
+  for (const file of await readdir(dir, { withFileTypes: true })) {
+    if (file.isFile()) versions[prefix + file.name.replace(/\.webp$/, '')] = await fingerprint(new URL(file.name, dir))
+  }
+}
+
+const temporary = new URL('umas.json.tmp', DATA_DIR)
+await writeFile(temporary, `${JSON.stringify({ groups, others, characters, outfits: kept, versions })}\n`)
+await rename(temporary, DATA_FILE)
 
 const count = (list, test) => list.filter(test).length
 console.log(`Characters: ${characters.length} (${count(characters, (c) => !c.other)} umas, ${count(characters, (c) => c.other)} others, ${count(characters, (c) => c.global)} on Global)`)

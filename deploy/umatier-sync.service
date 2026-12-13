@@ -1,0 +1,14 @@
+[Unit]
+Description=Umatier uma catalog sync
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=www-data
+Group=www-data
+WorkingDirectory=/var/lib/www-data/umatier
+ExecStart=/usr/bin/node scripts/sync-umas.js
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full

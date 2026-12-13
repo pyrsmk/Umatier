@@ -1,26 +1,33 @@
-import data from './data/umas.json'
-import versions from 'virtual:uma-versions'
 import { spread } from '../shared/spread.js'
 
-const characters = new Map(data.characters.map((character) => [character.id, character]))
-const outfits = new Map(data.outfits.map((outfit) => [outfit.id, outfit]))
+let data
+let characters
+let outfits
+let groupLabels
 
-export const groups = data.groups
+export let groups
 
-export const otherSamples = data.others
+export let otherSamples
+
+export function setCatalog(next) {
+  data = next
+  characters = new Map(data.characters.map((character) => [character.id, character]))
+  outfits = new Map(data.outfits.map((outfit) => [outfit.id, outfit]))
+  groupLabels = new Map(data.groups.map((group) => [group.id, group.label]))
+  groups = data.groups
+  otherSamples = data.others
+}
 
 const outfitsOf = (group) => data.outfits.filter((outfit) => outfit.groups.includes(group))
 
 export const coveredBy = (group) =>
   groups.filter(({ id }) => id !== group && outfitsOf(id).every((outfit) => outfit.groups.includes(group))).map(({ id }) => id)
 
-const groupLabels = new Map(data.groups.map((group) => [group.id, group.label]))
-
 export const groupNames = (list) => list.groups.map((id) => groupLabels.get(id) ?? id)
 
 export const groupsLabel = (list) => [...groupNames(list), ...(list.others ? ['Others'] : [])].join(' · ')
 
-const versioned = (path) => `/umas/${path}.webp?v=${versions[path]}`
+const versioned = (path) => `/umas/${path}.webp?v=${data.versions[path]}`
 
 export const imageOf = (id) => versioned(id)
 

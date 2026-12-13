@@ -2,12 +2,13 @@ import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { fileURLToPath } from 'node:url'
 import { image, render } from '../dist/server/entry-server.js'
+import { DATA, serveCatalog } from './catalog.js'
 import { renderImage, renderPage } from './render.js'
 import { match, routesIn } from './router.js'
 import sitemap from './sitemap.js'
 
 const API = new URL('../api/', import.meta.url)
-const ASSETS = new URL('../dist/', import.meta.url)
+const FOLDERS = { assets: new URL('../dist/', import.meta.url), data: DATA }
 const template = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8')
 
 const routes = routesIn(fileURLToPath(API))
@@ -36,7 +37,8 @@ async function serve(req, res) {
   }
 
   if (url.pathname === '/sitemap.xml') return sitemap(req, res)
-  if (url.pathname.startsWith('/og/')) return renderImage(req, res, { image, base, assets: ASSETS })
+  if (url.pathname === '/catalog.json') return serveCatalog(req, res)
+  if (url.pathname.startsWith('/og/')) return renderImage(req, res, { image, base, folders: FOLDERS })
   return renderPage(req, res, { template, render, base })
 }
 

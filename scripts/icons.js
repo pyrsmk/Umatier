@@ -25,7 +25,8 @@ const icon = ({ padding = false, background = true, scale = padding ? 0.8 : 1 } 
 </svg>`
 }
 
-const UMAS = JSON.parse(await readFile(new URL('../src/data/umas.json', import.meta.url)))
+const DATA = new URL('../data/', import.meta.url)
+const UMAS = JSON.parse(await readFile(new URL('umas.json', DATA)))
 const FACES = UMAS.outfits.filter((outfit) => outfit.groups.includes('uniform')).slice(0, 16).map((outfit) => outfit.id)
 const BG = '#0f1626'
 const CARD = '#172036'
@@ -53,7 +54,7 @@ const TILE = 132
 const GAP = 12
 const tiles = await Promise.all(
   FACES.map(async (id, index) => {
-    const png = await sharp(fileURLToPath(new URL(`umas/${id}.webp`, PUBLIC))).resize(TILE, TILE, { fit: 'contain', background: '#00000000' }).png().toBuffer()
+    const png = await sharp(fileURLToPath(new URL(`umas/${id}.webp`, DATA))).resize(TILE, TILE, { fit: 'contain', background: '#00000000' }).png().toBuffer()
     const x = 30 + (index % 8) * (TILE + GAP)
     const y = -36 + Math.floor(index / 8) * (TILE + GAP)
     return `<rect x="${x}" y="${y}" width="${TILE}" height="${TILE}" rx="16" fill="${mix(TIERS[index % TIERS.length], 0.28, CARD)}"/>

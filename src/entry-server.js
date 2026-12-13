@@ -2,6 +2,7 @@ import { createMemoryHistory } from 'vue-router'
 import { renderToString } from 'vue/server-renderer'
 import { ApiError, createApi } from './api.js'
 import { createUmatier } from './app.js'
+import { setCatalog } from './catalog.js'
 import { HOME, structuredData } from './page.js'
 import { communityCard, rankingCard } from './share.js'
 import { drawCard } from './share-image.js'
@@ -9,7 +10,16 @@ import { createSession } from './session.js'
 
 const SESSION_COOKIE = /(?:^|;\s*)(?:__Secure-)?better-auth\.session_token=/
 
-export async function render(url, { base, origin, headers }) {
+let catalogVersion = null
+
+function load(catalog) {
+  if (catalog.version === catalogVersion) return
+  setCatalog(catalog.data)
+  catalogVersion = catalog.version
+}
+
+export async function render(url, { base, origin, headers, catalog }) {
+  load(catalog)
   const cookies = []
   const responses = {}
   let recording = false
@@ -55,14 +65,15 @@ export async function render(url, { base, origin, headers }) {
     head: found ? { ...head, data: structuredData(head, origin) } : { title: HOME.title },
     html,
     sheets: context.teleports?.['#sheets'] ?? '',
-    state: { session: session.snapshot(), responses },
+    state: { catalog: catalog.version, session: session.snapshot(), responses },
     cookies,
   }
 }
 
 const IMAGE = /^\/og\/l\/([^/]+?)(?:\/u\/([^/]+?))?\.png$/
 
-export async function image(pathname, { base, assets }) {
+export async function image(pathname, { base, folders, catalog }) {
+  load(catalog)
   const [, listRef, user] = pathname.match(IMAGE) ?? []
   if (!listRef) return null
   const transport = (path, options) => fetch(`${base}${path}`, options)
@@ -72,7 +83,7 @@ export async function image(pathname, { base, assets }) {
     throw err
   })
   if (!data) return null
-  if (!user) return drawCard(communityCard(data.list, data.scores), assets)
+  if (!user) return drawCard(communityCard(data.list, data.scores), folders)
   if (!data.trainer?.tiers) return null
-  return drawCard(rankingCard(data.list, data.trainer.tiers, data.trainer.profile), assets)
+  return drawCard(rankingCard(data.list, data.trainer.tiers, data.trainer.profile), folders)
 }

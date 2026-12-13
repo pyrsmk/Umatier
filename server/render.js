@@ -1,3 +1,5 @@
+import { catalog } from './catalog.js'
+
 const escape = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const serialize = (value) => JSON.stringify(value).replace(/</g, '\\u003c')
 
@@ -31,8 +33,8 @@ function forwarded(req) {
   return Object.fromEntries(Object.entries(headers).filter(([, value]) => value))
 }
 
-export async function renderImage(req, res, { image, base, assets }) {
-  const png = await image(new URL(req.url, 'http://localhost').pathname, { base, assets })
+export async function renderImage(req, res, { image, base, folders }) {
+  const png = await image(new URL(req.url, 'http://localhost').pathname, { base, folders, catalog: await catalog() })
   if (!png) {
     res.statusCode = 404
     return res.end()
@@ -44,7 +46,7 @@ export async function renderImage(req, res, { image, base, assets }) {
 
 export async function renderPage(req, res, { template, render, base }) {
   const origin = originOf(req)
-  const page = await render(req.url, { base, origin, headers: forwarded(req) })
+  const page = await render(req.url, { base, origin, headers: forwarded(req), catalog: await catalog() })
   for (const cookie of page.cookies) res.appendHeader('Set-Cookie', cookie)
   res.statusCode = page.status
   res.setHeader('Cache-Control', 'private, no-cache')
@@ -55,7 +57,7 @@ export async function renderPage(req, res, { template, render, base }) {
   res.setHeader('Content-Type', 'text/html; charset=utf-8')
   res.end(
     template
-      .replace('<!--head-->', () => tags(page.head, origin))
+      .replace('<!--head-->', () => `${tags(page.head, origin)}\n    <link rel="preload" href="/catalog.json?v=${page.state.catalog}" as="fetch" crossorigin />`)
       .replace('<!--app-->', () => page.html)
       .replace('<!--sheets-->', () => page.sheets)
       .replace('<!--state-->', () => serialize(page.state)),

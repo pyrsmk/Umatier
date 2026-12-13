@@ -1,6 +1,6 @@
 # Umatier
 
-Commandes : voir [DEVELOPMENT.md](DEVELOPMENT.md) ; le déploiement (`run deploy`) touche hadès, la production. La synchro du catalogue passe par la skill `sync-umas`.
+Commandes : voir [DEVELOPMENT.md](DEVELOPMENT.md) ; le déploiement (`run deploy`) touche hadès, la production.
 
 ## Conventions
 
@@ -26,8 +26,11 @@ Commandes : voir [DEVELOPMENT.md](DEVELOPMENT.md) ; le déploiement (`run deploy
 
 ## Données
 
-- `src/data/umas.json`, `public/umas/*.webp` et `public/umas/faces/*.webp` sont générés par `scripts/sync-umas.js` : ne pas les modifier à la main.
-- Les images d'umas et les fichiers de `/assets/` sont servis en cache navigateur immuable (Nginx sur hadès) : une image ne s'affiche que par `imageOf` ou `faceOf`, dont l'adresse porte l'empreinte de son contenu (`?v=`), calculée au build par `dev/uma-versions-plugin.js`. Une image changée sous le même nom change donc d'adresse ; en dev, redémarrer Vite après une synchro.
+- Le catalogue des umas vit hors du dépôt et du build, dans `data/` : `umas.json` et les images `umas/*.webp` et `umas/faces/*.webp`. `scripts/sync-umas.js` le génère ; en production, le timer systemd `umatier-sync` (`deploy/`) le relance chaque nuit, sans rebuild ni redémarrage. Ne jamais modifier `data/` à la main.
+- La synchro lit les personnages sur le site officiel JP (qui sépare umas et autres personnages), la sortie Global d'un personnage sur l'API Kuroco du site Global, celle d'une tenue de carte dans la date de sortie anglaise de GameTora, et les visuels sur GameTora (à défaut, sur le site JP). Les tenues de concert partagées et d'anniversaire ne sont pas reprises ; un thème GameTora devient un groupe à partir de 5 tenues.
+- Si la synchro trouve moins de 90 % des tenues du catalogue précédent, elle échoue sans rien supprimer ni réécrire : un site source a sûrement changé. L'échec passe le service en `failed`, ce qui déclenche une alerte Cerbère.
+- Le serveur relit `data/umas.json` dès qu'il change et le sert sous `/catalog.json?v=<empreinte>` ; le client le charge avant d'hydrater la page (`setCatalog`, `src/catalog.js`). Les fonctions du catalogue ne servent donc qu'une fois l'app lancée, jamais au chargement d'un module.
+- Les images d'umas et les fichiers de `/assets/` sont servis en cache navigateur immuable (Nginx sur hadès) : une image ne s'affiche que par `imageOf` ou `faceOf`, dont l'adresse porte l'empreinte de son contenu (`?v=`), calculée par la synchro (`versions` du catalogue). Une image changée sous le même nom change donc d'adresse.
 - Une uma s'affiche en entier, dans un carré à fond transparent (`imageOf`) ; seuls les avatars des trainers utilisent le visage recadré (`faceOf`, prop `face` de `UmaPortrait`), généré pour les tenues Uniform, Racing, Alt et les autres personnages. On choisit son avatar parmi les Racing, les Alt et les autres personnages ; les visages Uniform restent générés pour les profils qui en ont un.
 - Chaque tenue porte son recadrage (`crop`), calculé par la synchro ; les échantillons des groupes (`samples`) et des autres personnages (`others`) en dépendent et sont choisis à la synchro, pas dans l'app. La même règle de placement gauche/centre/droite (`shared/spread.js`) dispose dans l'app les aperçus des cartes de liste.
 - Identifiants de tenue : `<perso>-uniform`, `<perso>-racing`, `<perso>-casual`, `<perso>-other` pour les personnages secondaires, et l'identifiant de carte GameTora pour les tenues Alt. Un perso absent de GameTora prend son slug du site officiel comme identifiant.

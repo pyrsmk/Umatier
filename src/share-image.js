@@ -52,12 +52,12 @@ function line(raw, { x, y, size, minimum = size, width, fill, anchor = 'start' }
   return font.getPath(text, start, y, final).toSVG(2).replace('<path', `<path fill="${fill}"`)
 }
 
-async function portrait(assets, id) {
-  const png = await sharp(fileURLToPath(new URL(`umas/${id}.webp`, assets))).resize(TILE, TILE, { fit: 'contain', background: '#00000000' }).png().toBuffer()
+async function portrait(data, id) {
+  const png = await sharp(fileURLToPath(new URL(`umas/${id}.webp`, data))).resize(TILE, TILE, { fit: 'contain', background: '#00000000' }).png().toBuffer()
   return `data:image/png;base64,${png.toString('base64')}`
 }
 
-async function row({ rank, ids }, index, assets) {
+async function row({ rank, ids }, index, data) {
   const y = HEIGHT - PADDING - (3 - index) * ROW - (2 - index) * GAP
   const color = TIERS[rank]
   const slots = Math.floor((WIDTH - 2 * PADDING - ROW - INSET) / (TILE + INSET))
@@ -66,7 +66,7 @@ async function row({ rank, ids }, index, assets) {
     shown.map(async (id, at) => {
       const x = PADDING + ROW + INSET + at * (TILE + INSET)
       return `<rect x="${x}" y="${y + INSET}" width="${TILE}" height="${TILE}" rx="10" fill="${mix(color, 0.28, CARD)}"/>
-    <image x="${x}" y="${y + INSET}" width="${TILE}" height="${TILE}" href="${await portrait(assets, id)}"/>`
+    <image x="${x}" y="${y + INSET}" width="${TILE}" height="${TILE}" href="${await portrait(data, id)}"/>`
     }),
   )
   const rest = ids.length - shown.length
@@ -80,10 +80,10 @@ async function row({ rank, ids }, index, assets) {
     ${more}`
 }
 
-export async function drawCard(card, assets) {
+export async function drawCard(card, { assets, data }) {
   await loadFont()
   const icon = await readFile(new URL('icon.svg', assets))
-  const rows = await Promise.all(card.rows.map((shown, index) => row(shown, index, assets)))
+  const rows = await Promise.all(card.rows.map((shown, index) => row(shown, index, data)))
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${HEIGHT}">
   <title>${escape(card.title)}</title>
   <rect width="${WIDTH}" height="${HEIGHT}" fill="${BG}"/>

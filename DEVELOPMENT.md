@@ -23,7 +23,13 @@
    - `BETTER_AUTH_URL` : adresse de l'app (`http://localhost:5173` en local) ;
    - `BETTER_AUTH_SECRET` : secret aléatoire (`openssl rand -base64 32`) ;
    - `GOOGLE_CLIENT_ID` et `GOOGLE_CLIENT_SECRET` : identifiants du client OAuth.
-4. Appliquer le schéma (facultatif, l'API le fait au premier appel) :
+4. Récupérer le catalogue des umas de la production dans `data/` (ou le générer avec `run sync`) :
+
+   ```sh
+   run catalog
+   ```
+
+5. Appliquer le schéma (facultatif, l'API le fait au premier appel) :
 
    ```sh
    npm run db:init
@@ -38,7 +44,9 @@ Les tâches courantes passent par [Run](https://github.com/pyrsmk/run) (`Runfile
 | `run dev` | app + API sur http://localhost:5173 |
 | `run build` | build de production dans `dist/` (app) et `dist/server/` (rendu serveur) |
 | `run test` | tests unitaires (`node --test`) |
-| `run sync` | synchro des personnages, tenues et visuels (`run sync force` pour retélécharger les images) |
+| `run sync` | synchro locale des personnages, tenues et visuels dans `data/` (`run sync force` pour retélécharger les images) |
+| `run catalog` | récupère dans `data/` le catalogue des umas de la production |
+| `run sync_logs` | bilan des dernières synchros des umas sur hadès |
 | `run icons` | régénère les icônes et l'image de partage dans `public/` |
 | `run deploy` | déploie sur hadès |
 | `run status` | état de l'API, de Postgres et de Nginx sur hadès |
@@ -50,10 +58,18 @@ Les tâches courantes passent par [Run](https://github.com/pyrsmk/run) (`Runfile
 
 Umatier tourne sur le droplet DigitalOcean **hadès**, sous l'utilisateur `www-data` :
 
-- **Nginx** (`/etc/nginx/sites-available/umatier.animi.st`) sert les fichiers statiques de `dist/`, avec un cache immuable pour `/assets/` et `/umas/`, et transmet tout le reste (pages, `/api/`, `/sitemap.xml`) au serveur ;
+- **Nginx** (`/etc/nginx/sites-available/umatier.animi.st`) sert les fichiers statiques de `dist/` et les images d'umas de `data/umas/`, avec un cache immuable pour `/assets/` et `/umas/`, et transmet tout le reste (pages, `/api/`, `/catalog.json`, `/sitemap.xml`) au serveur ;
 - l'**API** (`server/index.js`) est le service systemd `umatier`, sur le port 3001 (le 3000 est pris par battler), configuré par `/etc/umatier.env` (mêmes variables que `.env`) ;
 - **Postgres 18** héberge la base `umatier`, à laquelle `www-data` se connecte sans mot de passe par le socket local ;
-- le code est dans `/var/lib/www-data/umatier`.
+- la **synchro des umas** (`scripts/sync-umas.js`) tourne chaque nuit vers 4 h (UTC) par le timer systemd `umatier-sync`, et écrit dans `data/` ; Cerbère alerte si elle échoue (`umatier-sync` dans ses `SERVICES`) ;
+- le code est dans `/var/lib/www-data/umatier`, le catalogue des umas dans son dossier `data/`.
+
+Les unités de la synchro sont dans `deploy/` ; à leur création ou modification, les installer en root sur hadès :
+
+```sh
+scp deploy/umatier-sync.* root@hades:/etc/systemd/system/
+ssh root@hades 'systemctl daemon-reload && systemctl enable --now umatier-sync.timer'
+```
 
 `run deploy` construit l'app, envoie l'API et `dist/` par rsync, installe les dépendances, applique le schéma et redémarre le serveur, qui rend chaque page avec son contenu et ses métadonnées (titre, description, adresse canonique, image de partage).
 
