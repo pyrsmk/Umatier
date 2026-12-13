@@ -1,11 +1,15 @@
 import { createMemoryHistory } from 'vue-router'
 import { renderToString } from 'vue/server-renderer'
+import { ApiError, createApi } from './api.js'
 import { createUmatier } from './app.js'
-import { HOME } from './page.js'
+import { HOME, structuredData } from './page.js'
+import { communityCard, rankingCard } from './share.js'
+import { drawCard } from './share-image.js'
+import { createSession } from './session.js'
 
 const SESSION_COOKIE = /(?:^|;\s*)(?:__Secure-)?better-auth\.session_token=/
 
-export async function render(url, { base, headers }) {
+export async function render(url, { base, origin, headers }) {
   const cookies = []
   const responses = {}
   let recording = false
@@ -48,10 +52,27 @@ export async function render(url, { base, headers }) {
   const found = !missing && Boolean(head)
   return {
     status: found ? 200 : 404,
-    head: found ? head : { title: HOME.title },
+    head: found ? { ...head, data: structuredData(head, origin) } : { title: HOME.title },
     html,
     sheets: context.teleports?.['#sheets'] ?? '',
     state: { session: session.snapshot(), responses },
     cookies,
   }
+}
+
+const IMAGE = /^\/og\/l\/([^/]+?)(?:\/u\/([^/]+?))?\.png$/
+
+export async function image(pathname, { base, assets }) {
+  const [, listRef, user] = pathname.match(IMAGE) ?? []
+  if (!listRef) return null
+  const transport = (path, options) => fetch(`${base}${path}`, options)
+  const api = createApi({ transport, session: createSession(transport) })
+  const data = await api.list(decodeURIComponent(listRef), user && decodeURIComponent(user)).catch((err) => {
+    if (err instanceof ApiError && err.status === 404) return null
+    throw err
+  })
+  if (!data) return null
+  if (!user) return drawCard(communityCard(data.list, data.scores), assets)
+  if (!data.trainer?.tiers) return null
+  return drawCard(rankingCard(data.list, data.trainer.tiers, data.trainer.profile), assets)
 }

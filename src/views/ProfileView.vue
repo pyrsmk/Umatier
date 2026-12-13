@@ -7,7 +7,7 @@ import AppSpinner from '../components/AppSpinner.vue'
 import ListCard from '../components/ListCard.vue'
 import UmaPortrait from '../components/UmaPortrait.vue'
 import { useApi } from '../api.js'
-import { groupsLabel, visibleIn } from '../catalog.js'
+import { faceOf, groupsLabel, visibleIn } from '../catalog.js'
 import { enumerate, monthYear, plural } from '../format.js'
 import { profilePath, rankingPath } from '../links.js'
 import { useCanonical, useHead } from '../page.js'
@@ -40,6 +40,8 @@ useHead(() => {
       .filter(Boolean)
       .join(' '),
     path: profilePath(profile.value),
+    breadcrumb: [{ name, path: profilePath(profile.value) }],
+    person: { ...profile.value, image: faceOf(profile.value.avatar) },
   }
 })
 

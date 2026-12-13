@@ -7,7 +7,7 @@ import SearchField from '../components/SearchField.vue'
 import UmaPortrait from '../components/UmaPortrait.vue'
 import { useApi } from '../api.js'
 import { ago, count, plural } from '../format.js'
-import { rankingPath, trainersPath } from '../links.js'
+import { listPath, rankingPath, trainersPath } from '../links.js'
 import { useHead } from '../page.js'
 
 const route = useRoute()
@@ -28,6 +28,10 @@ useHead(() => {
     title: `Trainers · ${list.title}`,
     description: `The ${plural(list.trainers, 'trainer')} who ranked “${list.title}” on Umatier. Open any of their Umamusume tier lists and compare it with the community vote.`,
     path: trainersPath(list),
+    breadcrumb: [
+      { name: list.title, path: listPath(list) },
+      { name: 'Trainers', path: trainersPath(list) },
+    ],
   }
 })
 

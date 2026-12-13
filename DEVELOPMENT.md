@@ -6,7 +6,7 @@
 - **API** en Node 24 (`api/`, une route par fichier), servie avec les pages en production par `server/index.js` et en local par des plugins Vite (`dev/api-plugin.js`, `dev/ssr-plugin.js`).
 - **Postgres**, schéma appliqué automatiquement au premier appel.
 - **Better Auth** pour la connexion Google, servi par l'API sous `/api/auth` ; l'API vérifie les jetons JWT qu'il émet.
-- **sharp** pour les images (synchro des umas, icônes).
+- **sharp** pour les images (synchro des umas, icônes, images de partage des listes), avec **opentype.js** pour y tracer le texte.
 
 ## Installation
 

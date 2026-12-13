@@ -7,6 +7,31 @@ export const HOME = {
   path: '/',
 }
 
+export function structuredData({ breadcrumb, person }, origin) {
+  const data = []
+  if (breadcrumb) {
+    data.push({
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [{ name: 'Umatier', path: '/' }, ...breadcrumb].map(({ name, path }, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name,
+        item: `${origin}${path}`,
+      })),
+    })
+  }
+  if (person) {
+    data.push({
+      '@context': 'https://schema.org',
+      '@type': 'ProfilePage',
+      dateCreated: person.createdAt,
+      mainEntity: { '@type': 'Person', name: person.name, identifier: person.id, image: `${origin}${person.image}` },
+    })
+  }
+  return data
+}
+
 export function useHead(head) {
   if (import.meta.env.SSR) {
     useSSRContext().head = head

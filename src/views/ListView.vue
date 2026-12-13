@@ -20,6 +20,7 @@ import { editPath, isSelf, listPath, rankingPath, trainersPath } from '../links.
 import { pending, pendingFor, queueMove, syncing } from '../outbox.js'
 import { useCanonical, useHead } from '../page.js'
 import { useSession } from '../session.js'
+import { communityCard, imagePathOf, rankingCard } from '../share.js'
 import { communityTiers, emptyTiers, moveItems, placed, RANKS } from '../tiers.js'
 import { toast } from '../toast.js'
 
@@ -118,6 +119,8 @@ useHead(() => {
         .filter(Boolean)
         .join(' '),
       path: listPath(list.value),
+      image: { path: imagePathOf(communityCard(list.value, scores.value)), alt: `Community tier list “${title}” on Umatier` },
+      breadcrumb: [{ name: title, path: listPath(list.value) }],
     }
   }
   const { name } = profile.value
@@ -132,6 +135,11 @@ useHead(() => {
       .filter(Boolean)
       .join(' '),
     path: rankingPath(list.value, profile.value),
+    image: { path: imagePathOf(rankingCard(list.value, tiers, profile.value)), alt: `${name}’s tier list “${title}” on Umatier` },
+    breadcrumb: [
+      { name: title, path: listPath(list.value) },
+      { name, path: rankingPath(list.value, profile.value) },
+    ],
   }
 })
 
