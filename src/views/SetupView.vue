@@ -8,9 +8,10 @@ import PageTitle from '../components/PageTitle.vue'
 import SearchField from '../components/SearchField.vue'
 import TextField from '../components/TextField.vue'
 import UmaPortrait from '../components/UmaPortrait.vue'
-import { api } from '../api.js'
+import { useApi } from '../api.js'
 import { avatars, labelOf } from '../catalog.js'
-import { me, saveMe } from '../me.js'
+import { HOME, useHead } from '../page.js'
+import { useSession } from '../session.js'
 
 const NAME = /^[A-Za-z0-9]{3,20}$/
 const CHECK_DELAY = 750
@@ -20,6 +21,8 @@ const byLabel = (a, b) => isOther(a) - isOther(b) || labelOf(a).localeCompare(la
 
 const route = useRoute()
 const router = useRouter()
+const api = useApi()
+const me = useSession().state
 const name = ref(me.profile?.name ?? '')
 const avatar = ref(me.profile?.avatar ?? '')
 const query = ref('')
@@ -84,11 +87,13 @@ onBeforeUnmount(() => {
   clearTimeout(confirmTimer)
 })
 
+useHead(() => ({ ...HOME, title: 'Trainer profile · Umatier', path: '/setup' }))
+
 async function save() {
   busy.value = true
   error.value = ''
   try {
-    await saveMe({ name: name.value, avatar: avatar.value })
+    me.profile = (await api.saveMe({ name: name.value, avatar: avatar.value })).profile
     router.replace(route.query.next ?? '/')
   } catch (err) {
     error.value = err.message

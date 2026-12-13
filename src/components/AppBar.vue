@@ -1,23 +1,23 @@
 <script setup>
 import { useRoute } from 'vue-router'
 import AppLogo from './AppLogo.vue'
-import { signedIn } from '../auth.js'
 import { faceOf } from '../catalog.js'
 import { profilePath } from '../links.js'
-import { me } from '../me.js'
-import { askSignIn } from '../signin.js'
+import { useSession } from '../session.js'
 
 const route = useRoute()
+const session = useSession()
+const { signedIn, state } = session
 </script>
 
 <template>
   <header class="bar">
     <div class="content">
       <AppLogo />
-      <RouterLink v-if="me.profile" :to="profilePath(me.profile)" class="avatar" aria-label="Your profile">
-        <img :src="faceOf(me.profile.avatar)" alt="" />
+      <RouterLink v-if="state.profile" :to="profilePath(state.profile)" class="avatar" aria-label="Your profile">
+        <img :src="faceOf(state.profile.avatar)" alt="" />
       </RouterLink>
-      <button v-else-if="!signedIn" type="button" class="sign-in" @click="askSignIn(route.fullPath)">Sign in</button>
+      <button v-else-if="!signedIn" type="button" class="sign-in" @click="session.askSignIn(route.fullPath)">Sign in</button>
     </div>
   </header>
 </template>

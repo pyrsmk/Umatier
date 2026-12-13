@@ -3,23 +3,24 @@ import { ref } from 'vue'
 import AppLogo from './AppLogo.vue'
 import BottomSheet from './BottomSheet.vue'
 import UmaPortrait from './UmaPortrait.vue'
-import { signInWithGoogle } from '../auth.js'
 import { idsIn } from '../catalog.js'
-import { signInNext } from '../signin.js'
+import { useSession } from '../session.js'
 import { RANKS } from '../tiers.js'
 
+const session = useSession()
+const { state } = session
 const error = ref('')
 const faces = idsIn('uniform').slice(0, 12)
 
 function close() {
-  signInNext.value = null
+  state.signInNext = null
   error.value = ''
 }
 
 async function google() {
   error.value = ''
   try {
-    await signInWithGoogle(signInNext.value ?? '/')
+    await session.signInWithGoogle(state.signInNext ?? '/')
   } catch (err) {
     error.value = err.message
   }
@@ -27,7 +28,7 @@ async function google() {
 </script>
 
 <template>
-  <BottomSheet :open="signInNext !== null" :close-button="false" centered @close="close">
+  <BottomSheet :open="state.signInNext !== null" :close-button="false" centered @close="close">
     <div class="body">
       <div class="mosaic" aria-hidden="true">
         <UmaPortrait v-for="(id, index) in faces" :id="id" :key="id" size="100%" :style="{ '--tint': `var(--tier-${RANKS[index % RANKS.length]})` }" />

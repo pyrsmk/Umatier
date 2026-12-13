@@ -5,11 +5,13 @@ import AppIcon from '../components/AppIcon.vue'
 import PageTitle from '../components/PageTitle.vue'
 import SearchField from '../components/SearchField.vue'
 import UmaPortrait from '../components/UmaPortrait.vue'
-import { api } from '../api.js'
-import { ago, count } from '../format.js'
-import { rankingPath } from '../links.js'
+import { useApi } from '../api.js'
+import { ago, count, plural } from '../format.js'
+import { rankingPath, trainersPath } from '../links.js'
+import { useHead } from '../page.js'
 
 const route = useRoute()
+const api = useApi()
 const data = ref(null)
 const query = ref('')
 const error = ref('')
@@ -19,7 +21,17 @@ const shown = computed(() => {
   return data.value?.trainers.filter((trainer) => trainer.name.toLowerCase().includes(words)) ?? []
 })
 
-api
+useHead(() => {
+  if (!data.value) return null
+  const { list } = data.value
+  return {
+    title: `Trainers · ${list.title}`,
+    description: `${plural(list.trainers, 'trainer')} ranked “${list.title}”. See each trainer’s tier list on Umatier.`,
+    path: trainersPath(list),
+  }
+})
+
+await api
   .trainers(route.params.list)
   .then((result) => (data.value = result))
   .catch((err) => (error.value = err.message))

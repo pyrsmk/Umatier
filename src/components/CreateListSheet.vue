@@ -7,7 +7,7 @@ import GroupButton from './GroupButton.vue'
 import SegmentedToggle from './SegmentedToggle.vue'
 import TextField from './TextField.vue'
 import UmaPortrait from './UmaPortrait.vue'
-import { api } from '../api.js'
+import { useApi } from '../api.js'
 import { groups as allGroups, coveredBy, otherSamples } from '../catalog.js'
 import { online } from '../network.js'
 
@@ -16,6 +16,7 @@ const props = defineProps({
   title: { type: String, default: '' },
 })
 const emit = defineEmits(['close', 'created'])
+const api = useApi()
 
 const SERVERS = [
   { value: false, label: 'Global only' },

@@ -8,17 +8,19 @@ import CreateListSheet from '../components/CreateListSheet.vue'
 import ListCard from '../components/ListCard.vue'
 import LogoMark from '../components/LogoMark.vue'
 import SearchField from '../components/SearchField.vue'
-import { api } from '../api.js'
-import { signedIn } from '../auth.js'
+import { useApi } from '../api.js'
 import { groupsLabel, visibleIn } from '../catalog.js'
 import { editPath, listPath } from '../links.js'
 import { online } from '../network.js'
-import { askSignIn } from '../signin.js'
+import { HOME, useHead } from '../page.js'
+import { useSession } from '../session.js'
 
 const PAGE = 50
 
 const route = useRoute()
 const router = useRouter()
+const api = useApi()
+const session = useSession()
 const query = ref(route.query.q ?? '')
 const lists = ref(null)
 const loading = ref(false)
@@ -50,7 +52,7 @@ function restart() {
   lists.value = null
   loading.value = false
   complete.value = false
-  more()
+  return more()
 }
 
 watch(typed, () => {
@@ -68,7 +70,7 @@ watch(
   },
 )
 
-restart()
+useHead(() => HOME)
 
 onMounted(() => {
   observer = new IntersectionObserver(([entry]) => entry.isIntersecting && lists.value && more(), { rootMargin: '600px' })
@@ -81,9 +83,11 @@ onBeforeUnmount(() => {
 })
 
 function startCreating() {
-  if (!signedIn.value) return askSignIn(route.fullPath)
+  if (!session.signedIn.value) return session.askSignIn(route.fullPath)
   creating.value = true
 }
+
+await restart()
 </script>
 
 <template>

@@ -1,20 +1,25 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppButton from '../components/AppButton.vue'
 import AppIcon from '../components/AppIcon.vue'
 import AppSpinner from '../components/AppSpinner.vue'
 import ListCard from '../components/ListCard.vue'
 import UmaPortrait from '../components/UmaPortrait.vue'
-import { api } from '../api.js'
+import { useApi } from '../api.js'
 import { groupsLabel, visibleIn } from '../catalog.js'
-import { monthYear } from '../format.js'
+import { monthYear, plural } from '../format.js'
 import { profilePath, rankingPath } from '../links.js'
-import { me, signOut } from '../me.js'
+import { useCanonical, useHead } from '../page.js'
+import { useSession } from '../session.js'
 import { placed } from '../tiers.js'
 
 const route = useRoute()
 const router = useRouter()
+const api = useApi()
+const session = useSession()
+const me = session.state
+const canonical = useCanonical()
 const profile = ref(null)
 const rankings = ref(null)
 const error = ref('')
@@ -22,30 +27,34 @@ const error = ref('')
 const self = computed(() => Boolean(profile.value) && me.profile?.id === profile.value.id)
 const umasPlaced = computed(() => rankings.value?.reduce((sum, ranking) => sum + placed(ranking.tiers).length, 0) ?? 0)
 
-watch(
-  () => route.params.user,
-  (user) => {
-    profile.value = null
-    rankings.value = null
-    api
-      .profile(user)
-      .then((result) => {
-        if (route.path !== profilePath(result.profile)) return router.replace(profilePath(result.profile))
-        profile.value = result.profile
-      })
-      .catch((err) => (error.value = err.message))
-    api
-      .profileRankings(user)
-      .then((result) => (rankings.value = result.rankings))
-      .catch(() => (rankings.value = []))
-  },
-  { immediate: true },
-)
+useHead(() => {
+  if (!profile.value) return null
+  const { name } = profile.value
+  return {
+    title: `${name} · Umatier`,
+    description: `${name} ranked ${plural(rankings.value.length, 'list')} on Umatier. See their Umamusume tier lists.`,
+    path: profilePath(profile.value),
+  }
+})
 
 async function leave() {
-  await signOut()
+  await session.signOut()
   router.push('/')
 }
+
+await Promise.all([
+  api
+    .profile(route.params.user)
+    .then((result) => {
+      profile.value = result.profile
+      canonical(profilePath(result.profile))
+    })
+    .catch((err) => (error.value = err.message)),
+  api
+    .profileRankings(route.params.user)
+    .then((result) => (rankings.value = result.rankings))
+    .catch(() => (rankings.value = [])),
+])
 </script>
 
 <template>

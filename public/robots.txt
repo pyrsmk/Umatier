@@ -1,6 +1,6 @@
 User-agent: *
 Disallow: /api/
-Disallow: /signin
 Disallow: /setup
+Disallow: /l/*/edit
 
 Sitemap: https://umatier.animi.st/sitemap.xml

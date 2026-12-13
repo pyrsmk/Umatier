@@ -11,9 +11,17 @@ Commandes : voir [DEVELOPMENT.md](DEVELOPMENT.md) ; le déploiement (`run deploy
 - Un élément réutilisable devient un composant de `src/components/` ; les vues ne font qu'assembler.
 - L'API répond en anglais avec un `code` stable ; `src/api.js` le traduit pour l'interface.
 - Un appel par bloc affiché, jamais un appel par petit élément : page de garde `/api/lists?q=<recherche>&offset=<n>` (par popularité, ou par proximité avec la recherche ; 50 listes par page en défilement infini) ; page de liste `/api/lists/<liste>?user=<trainer>` (communauté, mon classement et celui du trainer affiché) ; profil `/api/profiles/<trainer>` puis ses listes `/api/profiles/<trainer>/rankings` ; trainers `/api/lists/<liste>/trainers`. La vue communautaire et les classements personnels sont la même page (`ListView`) : passer de l'une à l'autre ne recharge rien.
-- Toute requête passe par `src/api.js`, qui alimente la barre de chargement du haut (`LoadingBar`) ; un bloc en attente de ses données affiche `AppSpinner`.
+- Toute requête passe par l'API de l'app (`useApi()`, `src/api.js`), qui alimente la barre de chargement du haut (`LoadingBar`) ; un bloc en attente de ses données affiche `AppSpinner`.
 - Un classement s'enregistre à chaque mouvement d'uma (`PATCH /api/lists/<liste>/ranking` avec `{ ids, rank, before }`, `rank` nul pour retirer) : pas de bouton d'enregistrement. `src/outbox.js` met les mouvements en file, les garde tant que le serveur ne les a pas acceptés (hors ligne ou en erreur) et prévient au retour du réseau.
-- Le profil n'est chargé (`/api/me`) qu'au démarrage de l'app, sans bloquer l'affichage. La session est gardée en cache (`umatier:session`) : on ne la redemande à Better Auth qu'au retour d'une connexion Google, à l'expiration du jeton ou sur une réponse 401.
+- Le serveur lit la session et le profil au rendu de la page et les transmet au client avec la page : le client ne redemande la session à Better Auth qu'à l'expiration du jeton ou sur une réponse 401.
+
+## Rendu serveur
+
+- Toutes les pages sont rendues côté serveur (SSR de Vue), puis hydratées : le même code tourne des deux côtés (`src/app.js`, `src/entry-server.js` pour le serveur, `src/main.js` pour le navigateur). Après la première page, la navigation reste côté client.
+- Une vue charge ses données par un `await` en haut de son `setup` : le serveur l'attend, et le client la reçoit déjà chargée, sans refaire l'appel (les réponses lues au rendu sont embarquées dans la page). Les rechargements suivants (recherche, défilement, changement de classement) ne sont pas attendus.
+- Une vue déclare son titre, sa description et son adresse canonique avec `useHead` (`src/page.js`) ; renvoyer `null` donne une 404. Une adresse à corriger passe par `useCanonical`, qui devient une redirection 301 côté serveur.
+- Aucun état propre à un utilisateur au niveau d'un module : la session (`useSession()`) et l'API (`useApi()`) sont créées pour chaque rendu. Les états propres au navigateur (`outbox`, `network`, `toast`, `loading`) ne sont modifiés qu'après le montage, et les API du navigateur (`window`, `localStorage`…) ne servent que dans `onMounted`, un gestionnaire d'événement ou `src/main.js`.
+- Les fenêtres (`BottomSheet`) se téléportent dans `#sheets`, que le serveur remplit à part.
 
 ## Données
 
@@ -28,11 +36,11 @@ Commandes : voir [DEVELOPMENT.md](DEVELOPMENT.md) ; le déploiement (`run deploy
 
 - Une liste n'appartient à personne : sa création insère aussi un classement vide pour son créateur, et un trigger supprime la liste quand son dernier classement disparaît.
 - L'unicité des noms de liste repose sur `title_key` (minuscules, sans accents ni ponctuation), calculé par `shared/text.js`. Les adresses utilisent ce même calcul (`slugOf`) : `/l/<liste>` et `/l/<liste>/u/<trainer>`, où le trainer est son nom en minuscules. L'API accepte aussi l'identifiant à la place du nom, pour les anciens liens.
-- La connexion est servie par Better Auth sous `/api/auth/…` (`api/auth/[...path].js`), sans son SDK client : `src/auth.js` appelle directement `/sign-in/social`, `/get-session` et `/sign-out`. La session vit dans un cookie ; l'API, elle, n'accepte que le jeton JWT que `get-session` renvoie dans l'en-tête `set-auth-jwt` (plugin `jwt`), envoyé en `Authorization: Bearer`. Le retour de Google porte le paramètre `signed_in`, qui déclenche la récupération de la session.
+- La connexion est servie par Better Auth sous `/api/auth/…` (`api/auth/[...path].js`), sans son SDK client : `src/session.js` appelle directement `/sign-in/social`, `/get-session` et `/sign-out`. La session vit dans un cookie ; l'API, elle, n'accepte que le jeton JWT que `get-session` renvoie dans l'en-tête `set-auth-jwt` (plugin `jwt`), envoyé en `Authorization: Bearer`. Au rendu, le serveur appelle lui-même `get-session` et l'API en local, avec le cookie du visiteur.
 - Les tables de Better Auth (`user`, `session`, `account`, `verification`, `jwks`) sont dans `schema.sql` ; les identifiants des utilisateurs sont des UUID, et `profiles.user_id` les contient.
 - Le client ne peut rien importer depuis `api/` : en dev, toute requête `/api/…` part vers l'API. Le code commun vit dans `shared/`.
-- En production, `server/index.js` sert `api/` et passe `/l/…` et `/u/…` à `api/share.js`, qui lit `dist/index.html` : il faut donc un build avant de le lancer. Vite (`npm run dev`) ne sert que `api/`, via le même routage (`server/router.js`) ; en local, l'app sert `/l/…` et `/u/…` sans métadonnées de partage.
-- Une adresse inconnue renvoie l'app avec un code 404. En production, Nginx ne sert `index.html` en 200 que pour `/` et `/setup`, et `server/index.js` décide pour `/l/…` et `/u/…` (404 si la liste ou le trainer n'existe pas) : une nouvelle route de l'app doit être ajoutée à l'un ou à l'autre.
+- En production, `server/index.js` sert `api/`, le plan du site et toutes les pages, rendues par `dist/server/entry-server.js` dans `dist/index.html` : il faut donc un build avant de le lancer. Nginx ne sert lui-même que les fichiers statiques. En local, Vite (`npm run dev`) fait de même avec `dev/api-plugin.js` et `dev/ssr-plugin.js` ; la mise en page commune est dans `server/render.js`.
+- Une adresse inconnue renvoie la page d'accueil avec un code 404, tout comme une liste, un trainer ou un classement inexistant.
 - L'app n'a plus de service worker. `public/sw.js` reste publié pour désinstaller l'ancien et vider ses caches sur les appareils déjà passés sur l'app : ne pas le supprimer.
 
 ## Tester l'API sans compte Google

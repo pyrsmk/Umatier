@@ -1,6 +1,6 @@
 import { query } from '../api/_lib/db.js'
-import { originOf } from '../api/_lib/http.js'
 import { slugOf } from '../api/_lib/text.js'
+import { originOf } from './render.js'
 
 const LISTS = `select l.title, max(r.updated_at) as updated
                  from lists l join rankings r on r.list_id = l.id

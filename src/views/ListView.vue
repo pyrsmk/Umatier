@@ -13,17 +13,21 @@ import TierBoard from '../components/TierBoard.vue'
 import TitleCard from '../components/TitleCard.vue'
 import TrainerBadge from '../components/TrainerBadge.vue'
 import UmaPicker from '../components/UmaPicker.vue'
-import { api } from '../api.js'
+import { useApi } from '../api.js'
 import { candidatesFor, groupsLabel, labelOf } from '../catalog.js'
-import { ago, fullDate } from '../format.js'
+import { ago, fullDate, plural } from '../format.js'
 import { editPath, isSelf, listPath, rankingPath, trainersPath } from '../links.js'
-import { me } from '../me.js'
 import { pending, pendingFor, queueMove, syncing } from '../outbox.js'
+import { useCanonical, useHead } from '../page.js'
+import { useSession } from '../session.js'
 import { communityTiers, emptyTiers, moveItems, placed, RANKS } from '../tiers.js'
 import { toast } from '../toast.js'
 
 const route = useRoute()
 const router = useRouter()
+const api = useApi()
+const me = useSession().state
+const canonical = useCanonical()
 const listRef = route.params.list
 const list = ref(null)
 const scores = ref([])
@@ -94,17 +98,31 @@ async function load() {
   scores.value = data.scores
   mine.value = pendingFor(data.list.id) ? { tiers: pendingFor(data.list.id), updatedAt: new Date().toISOString() } : data.mine
   trainer.value = data.trainer
-  if (route.path !== canonicalPath()) router.replace({ path: canonicalPath(), query: route.query })
+  canonical(canonicalPath())
 }
 
-watch(
-  user,
-  () => {
-    error.value = ''
-    if (!list.value || (view.value === 'trainer' && !trainerLoaded.value)) load()
-  },
-  { immediate: true },
-)
+useHead(() => {
+  if (!ready.value || missing.value) return null
+  const { title } = list.value
+  if (view.value === 'community') {
+    return {
+      title: `${title} · Umatier`,
+      description: `${plural(list.value.trainers, 'trainer')} ranked this list. See the community tier list on Umatier.`,
+      path: listPath(list.value),
+    }
+  }
+  const { name } = profile.value
+  return {
+    title: `${name}’s ranking · ${title}`,
+    description: `${name} placed ${plural(placed(personalTiers.value).length, 'uma')} in “${title}”. See their tier list and the community vote on Umatier.`,
+    path: rankingPath(list.value, profile.value),
+  }
+})
+
+watch(user, () => {
+  error.value = ''
+  if (!list.value || (view.value === 'trainer' && !trainerLoaded.value)) load()
+})
 
 function update({ ids, rank, before = null }) {
   const move = { ids, rank: RANKS.includes(rank) ? rank : null, before }
@@ -134,6 +152,8 @@ async function leave() {
 }
 
 onBeforeUnmount(() => clearTimeout(statusTimer))
+
+await load()
 </script>
 
 <template>

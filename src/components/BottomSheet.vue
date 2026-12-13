@@ -11,7 +11,7 @@ const emit = defineEmits(['close'])
 </script>
 
 <template>
-  <Teleport to="body">
+  <Teleport to="#sheets">
     <Transition name="fade">
       <div v-if="open" class="overlay" :class="{ centered }" @click.self="emit('close')">
         <section class="sheet" role="dialog" aria-modal="true" :aria-label="title || undefined">

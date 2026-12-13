@@ -14,8 +14,6 @@ const props = defineProps({
 })
 const emit = defineEmits(['close', 'add'])
 
-const DESKTOP = window.matchMedia('(hover: hover) and (pointer: fine)').matches
-
 const query = ref('')
 const multi = ref(false)
 const selected = ref([])
@@ -32,7 +30,7 @@ watch(
   (open) => {
     if (!open) return
     query.value = ''
-    multi.value = DESKTOP
+    multi.value = window.matchMedia('(hover: hover) and (pointer: fine)').matches
     selected.value = []
   },
 )

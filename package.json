@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build --ssr src/entry-server.js --outDir dist/server",
     "test": "node --test",
     "db:init": "node scripts/init-db.js",
     "sync": "node scripts/sync-umas.js",

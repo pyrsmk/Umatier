@@ -1,16 +1,13 @@
 import { ref } from 'vue'
-import { api, OfflineError } from './api.js'
+import { OfflineError } from './api.js'
 import { toast } from './toast.js'
 
 const KEY = 'umatier:outbox'
 
-const stored = JSON.parse(localStorage.getItem(KEY) ?? '{}')
-
-export const pending = ref(
-  Object.fromEntries(Object.entries(stored).map(([listId, entry]) => [listId, entry.ops ? entry : { tiers: entry, ops: [{ tiers: entry }] }])),
-)
+export const pending = ref({})
 export const syncing = ref(false)
 
+let api = null
 let running = null
 let interrupted = false
 
@@ -62,4 +59,9 @@ export function queueMove(listId, tiers, move) {
 
 export const pendingFor = (listId) => pending.value[listId]?.tiers ?? null
 
-window.addEventListener('online', () => flush())
+export function startOutbox(client) {
+  api = client
+  pending.value = JSON.parse(localStorage.getItem(KEY) ?? '{}')
+  window.addEventListener('online', () => flush())
+  flush()
+}
