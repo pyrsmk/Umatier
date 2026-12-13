@@ -3,7 +3,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 export const HOME = {
   title: 'Umatier · Community tier lists for Umamusume',
-  description: 'Community tier lists for Umamusume: Pretty Derby. Pick a list, place every uma in its tier, and see where the community lands.',
+  description: 'Rank every Umamusume: Pretty Derby uma in community tier lists. Pick a list, place each uma from SS to E, and see where the whole community lands.',
   path: '/',
 }
 

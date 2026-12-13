@@ -10,7 +10,7 @@ import TextField from '../components/TextField.vue'
 import UmaPortrait from '../components/UmaPortrait.vue'
 import { useApi } from '../api.js'
 import { avatars, labelOf } from '../catalog.js'
-import { HOME, useHead } from '../page.js'
+import { useHead } from '../page.js'
 import { useSession } from '../session.js'
 
 const NAME = /^[A-Za-z0-9]{3,20}$/
@@ -87,7 +87,7 @@ onBeforeUnmount(() => {
   clearTimeout(confirmTimer)
 })
 
-useHead(() => ({ ...HOME, title: 'Trainer profile · Umatier', path: '/setup' }))
+useHead(() => ({ title: 'Trainer profile · Umatier' }))
 
 async function save() {
   busy.value = true

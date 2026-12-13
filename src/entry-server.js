@@ -45,9 +45,10 @@ export async function render(url, { base, headers }) {
   if (context.redirect) return { status: 301, location: `${context.redirect}${url.slice(url.split('?')[0].length)}`, cookies }
 
   const head = context.head ? context.head() : HOME
+  const found = !missing && Boolean(head)
   return {
-    status: missing || !head ? 404 : 200,
-    head,
+    status: found ? 200 : 404,
+    head: found ? head : { title: HOME.title },
     html,
     sheets: context.teleports?.['#sheets'] ?? '',
     state: { session: session.snapshot(), responses },

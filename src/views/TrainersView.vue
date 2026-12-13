@@ -26,7 +26,7 @@ useHead(() => {
   const { list } = data.value
   return {
     title: `Trainers · ${list.title}`,
-    description: `${plural(list.trainers, 'trainer')} ranked “${list.title}”. See each trainer’s tier list on Umatier.`,
+    description: `The ${plural(list.trainers, 'trainer')} who ranked “${list.title}” on Umatier. Open any of their Umamusume tier lists and compare it with the community vote.`,
     path: trainersPath(list),
   }
 })

@@ -16,7 +16,9 @@ export const coveredBy = (group) =>
 
 const groupLabels = new Map(data.groups.map((group) => [group.id, group.label]))
 
-export const groupsLabel = (list) => [...list.groups.map((id) => groupLabels.get(id) ?? id), ...(list.others ? ['Others'] : [])].join(' · ')
+export const groupNames = (list) => list.groups.map((id) => groupLabels.get(id) ?? id)
+
+export const groupsLabel = (list) => [...groupNames(list), ...(list.others ? ['Others'] : [])].join(' · ')
 
 const versioned = (path) => `/umas/${path}.webp?v=${versions[path]}`
 
@@ -28,6 +30,8 @@ export function nameOf(id) {
   const outfit = outfits.get(id)
   return outfit ? characters.get(outfit.char).name : 'Unknown uma'
 }
+
+export const namesOf = (ids, count) => [...new Set(ids.map(nameOf))].slice(0, count)
 
 export const titleOf = (id) => outfits.get(id)?.title ?? ''
 

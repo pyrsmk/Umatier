@@ -1,21 +1,20 @@
-const DEFAULT_TAGS = /\s*<(?:title>[^<]*<\/title|meta (?:name="description"|property="og:(?:title|description|url)"|name="twitter:[^"]*")[^>]*|link rel="canonical"[^>]*)>/g
-
 const escape = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const serialize = (value) => JSON.stringify(value).replace(/</g, '\\u003c')
 
 export const originOf = (req) => `${req.headers['x-forwarded-proto'] ?? 'https'}://${req.headers.host}`
 
 function tags({ title, description, path }, origin) {
-  const url = `${origin}${path}`
+  const url = path && `${origin}${path}`
   return [
     `<title>${escape(title)}</title>`,
-    `<meta name="description" content="${escape(description)}" />`,
-    `<link rel="canonical" href="${escape(url)}" />`,
     `<meta property="og:title" content="${escape(title)}" />`,
-    `<meta property="og:description" content="${escape(description)}" />`,
-    `<meta property="og:url" content="${escape(url)}" />`,
-    `<meta name="twitter:card" content="summary_large_image" />`,
-  ].join('\n    ')
+    description && `<meta name="description" content="${escape(description)}" />`,
+    description && `<meta property="og:description" content="${escape(description)}" />`,
+    url && `<link rel="canonical" href="${escape(url)}" />`,
+    url && `<meta property="og:url" content="${escape(url)}" />`,
+  ]
+    .filter(Boolean)
+    .join('\n    ')
 }
 
 function forwarded(req) {
@@ -36,10 +35,10 @@ export async function renderPage(req, res, { template, render, base }) {
     res.setHeader('Location', page.location)
     return res.end()
   }
-  const head = page.head ? template.replace(DEFAULT_TAGS, '').replace('</head>', () => `  ${tags(page.head, originOf(req))}\n  </head>`) : template
   res.setHeader('Content-Type', 'text/html; charset=utf-8')
   res.end(
-    head
+    template
+      .replace('<!--head-->', () => tags(page.head, originOf(req)))
       .replace('<!--app-->', () => page.html)
       .replace('<!--sheets-->', () => page.sheets)
       .replace('<!--state-->', () => serialize(page.state)),

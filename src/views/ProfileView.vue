@@ -8,7 +8,7 @@ import ListCard from '../components/ListCard.vue'
 import UmaPortrait from '../components/UmaPortrait.vue'
 import { useApi } from '../api.js'
 import { groupsLabel, visibleIn } from '../catalog.js'
-import { monthYear, plural } from '../format.js'
+import { enumerate, monthYear, plural } from '../format.js'
 import { profilePath, rankingPath } from '../links.js'
 import { useCanonical, useHead } from '../page.js'
 import { useSession } from '../session.js'
@@ -30,9 +30,15 @@ const umasPlaced = computed(() => rankings.value?.reduce((sum, ranking) => sum +
 useHead(() => {
   if (!profile.value) return null
   const { name } = profile.value
+  const followed = [...rankings.value].sort((a, b) => b.list.trainers - a.list.trainers).slice(0, 2)
   return {
     title: `${name} · Umatier`,
-    description: `${name} ranked ${plural(rankings.value.length, 'list')} on Umatier. See their Umamusume tier lists.`,
+    description: [
+      `${name}’s Umamusume tier lists on Umatier: ${plural(rankings.value.length, 'list')} ranked, ${plural(umasPlaced.value, 'uma')} placed.`,
+      followed.length ? `Including ${enumerate(followed.map(({ list }) => `“${list.title}”`))}.` : null,
+    ]
+      .filter(Boolean)
+      .join(' '),
     path: profilePath(profile.value),
   }
 })

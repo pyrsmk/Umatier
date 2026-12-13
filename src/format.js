@@ -27,4 +27,6 @@ export function fullDate(date) {
 
 export const monthYear = (date) => new Date(date).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
 
+export const enumerate = (items) => (items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items.at(-1)}` : (items[0] ?? ''))
+
 export const plural = (value, word) => `${count(value)} ${word}${value === 1 ? '' : 's'}`

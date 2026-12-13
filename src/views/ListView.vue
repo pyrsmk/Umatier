@@ -14,8 +14,8 @@ import TitleCard from '../components/TitleCard.vue'
 import TrainerBadge from '../components/TrainerBadge.vue'
 import UmaPicker from '../components/UmaPicker.vue'
 import { useApi } from '../api.js'
-import { candidatesFor, groupsLabel, labelOf } from '../catalog.js'
-import { ago, fullDate, plural } from '../format.js'
+import { candidatesFor, groupNames, groupsLabel, labelOf, namesOf, visibleIn } from '../catalog.js'
+import { ago, enumerate, fullDate, plural } from '../format.js'
 import { editPath, isSelf, listPath, rankingPath, trainersPath } from '../links.js'
 import { pending, pendingFor, queueMove, syncing } from '../outbox.js'
 import { useCanonical, useHead } from '../page.js'
@@ -105,16 +105,32 @@ useHead(() => {
   if (!ready.value || missing.value) return null
   const { title } = list.value
   if (view.value === 'community') {
+    const best = [...scores.value].sort((a, b) => b.score - a.score).map(({ id }) => id)
+    const top = namesOf(visibleIn(list.value, best), 3)
+    const outfits = `${enumerate(groupNames(list.value))} outfits${list.value.others ? ' and other characters' : ''}.`
     return {
       title: `${title} · Umatier`,
-      description: `${plural(list.value.trainers, 'trainer')} ranked this list. See the community tier list on Umatier.`,
+      description: [
+        `Community tier list “${title}” for Umamusume, voted by ${plural(list.value.trainers, 'trainer')}.`,
+        top.length ? `Top picks: ${enumerate(top)}.` : null,
+        outfits,
+      ]
+        .filter(Boolean)
+        .join(' '),
       path: listPath(list.value),
     }
   }
   const { name } = profile.value
+  const tiers = personalTiers.value
+  const rank = RANKS.find((tier) => visibleIn(list.value, tiers[tier] ?? []).length)
   return {
     title: `${name}’s ranking · ${title}`,
-    description: `${name} placed ${plural(placed(personalTiers.value).length, 'uma')} in “${title}”. See their tier list and the community vote on Umatier.`,
+    description: [
+      `${name}’s Umamusume tier list for “${title}”: ${plural(visibleIn(list.value, placed(tiers)).length, 'uma')} ranked from SS to E.`,
+      rank ? `In ${rank}: ${enumerate(namesOf(visibleIn(list.value, tiers[rank]), 3))}.` : null,
+    ]
+      .filter(Boolean)
+      .join(' '),
     path: rankingPath(list.value, profile.value),
   }
 })
